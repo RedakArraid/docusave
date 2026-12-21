@@ -103,3 +103,17 @@ class VaultTest(unittest.TestCase):
         self.assertEqual(c.get("/api/state").status_code,401)
         self.assertEqual(c.post("/api/auth/login",json=dict(email="test@example.org",password="incorrect-pass")).status_code,403)
         self.assertTrue(c.post("/api/auth/login",json=dict(email="test@example.org",password="long-test-passphrase")).is_success)
+
+    def test_account(self):
+        email="private@example.org"
+        c=account(email)
+        ident=upload(c,self.raw).json()
+        old="long-test-passphrase"
+        new="another-test-password"
+        self.assertTrue(c.post("/api/account/password",json={"current":old,"new":new}).is_success)
+        self.assertEqual(c.get("/api/state").status_code,401)
+        self.assertTrue(c.post("/api/auth/login",json=dict(email=email,password=new)).is_success)
+        self.assertTrue(c.post("/api/account/remove",json={"current":new,"confirm":email}).is_success)
+        self.assertEqual(c.get("/api/state").status_code,401)
+        with database(False) as db:
+            self.assertIsNone(db.execute("SELECT id FROM files WHERE id=?",(ident,)).fetchone())

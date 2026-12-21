@@ -60,7 +60,7 @@ function auth(register=false){
 async function refresh(){
  state=await api('state')
  const used=state.docs.reduce((a,b)=>a+b.size,0)
- app.innerHTML=`<aside>${brand}${Object.entries(nav).map(([k,t])=>btn('nav:'+k,t,page===k?'active':'',k)).join('')}
+ app.innerHTML=`<aside>${btn('menu','Fermer','mobile','close')}${brand}${Object.entries(nav).map(([k,t])=>btn('nav:'+k,t,page===k?'active':'',k)).join('')}
  <div class="spacer"></div><section><small>Stockage utilisé</small><progress max="${state.quota}" value="${used}"></progress><small>${size(used)} sur 200 Mo</small></section>
  ${btn('logout','Déconnexion','','logout')}</aside>
  <div class="workspace"><header>${btn('menu','','mobile','menu','Menu')}<input type="search" aria-label="Rechercher" id="search" placeholder="Rechercher un document, un émetteur…" value="${esc(query)}">
@@ -89,7 +89,9 @@ function render(){
  if(page==='user'||page==='inbox')target.innerHTML+=`<section class="panel box"><h2>Mon code de réception</h2><p>Communiquez ce code à un expéditeur de confiance pour recevoir des documents. Il ne donne aucun accès à vos fichiers.</p>
  <code>${esc(code)}</code><div class="actions">${btn('copycode','Copier','outline')}${btn('rotate','Renouveler')}</div></section>`
  if(page==='user'){
-  target.innerHTML+=`<section class="panel box"><h2>${esc(email)}</h2><p>Téléchargez une archive de tous vos documents hors corbeille. Le ZIP n’est pas chiffré.</p><a class="primary" href="/api/export">${icon('down')}Exporter en ZIP</a></section>`
+  target.innerHTML+=`<section class="panel box"><h2>${esc(email)}</h2><p>Téléchargez une archive de tous vos documents hors corbeille. Le ZIP n’est pas chiffré.</p><a class="primary" href="/api/export">${icon('down')}Exporter en ZIP</a></section>
+  <section class="panel box"><h2>Sécurité du compte</h2><p>Modifier le mot de passe ferme toutes vos sessions.</p>
+  <div class="actions">${btn('password','Modifier mon mot de passe','outline')}${btn('remove','Supprimer mon compte','danger')}</div></section>`
   return
  }
  if(page==='clock'){
@@ -154,6 +156,14 @@ async function act(key){
   landing('<h1>Téléchargement lancé</h1><p>Ce lien est désormais désactivé.</p><a href="/">Accéder à Docusave</a>')
   return
  }
+ if(a==='password'||a==='remove'){
+  const remove=a==='remove'
+  return popup(remove?'Supprimer mon compte':'Modifier mon mot de passe',form(a,
+   '<label>Mot de passe actuel<input name="current" type="password" autocomplete="current-password" required></label>'+
+   (remove?'<p>Suppression définitive de votre espace et de vos liens. Les copies et traces d’envoi chez vos correspondants seront conservées.</p><label>Recopiez votre adresse e-mail<input type="email" name="confirm" required></label>':
+   '<label>Nouveau mot de passe<input name="new" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>'),
+   remove?'Supprimer définitivement':'Modifier et me déconnecter'))
+ }
  if(a==='logout'){await api('logout',{});return auth()}
  if(a==='nav'||a==='cat'){
   page=a==='cat'?'folder':i;category=a==='cat'?state.categories[i]:''
@@ -185,6 +195,10 @@ document.addEventListener('submit',async e=>{
  const [a,i]=f.dataset.form.split(':')
  submit.disabled=true
  try{
+  if(a==='password'||a==='remove'){
+   await api('account/'+a,data)
+   modal.close();auth();notice(a==='remove'?'Compte supprimé':'Mot de passe modifié');return
+  }
   if(a==='login'||a==='register')await api('auth/'+a,data)
   else if(a==='upload'){
    const errors=[]

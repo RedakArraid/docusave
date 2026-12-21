@@ -54,7 +54,7 @@ def database(write=True):
 with database() as db:
     db.executescript("""
     PRAGMA journal_mode=WAL;
-    CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE, salt BLOB,
+    CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, salt BLOB,
         pwd BLOB, code TEXT UNIQUE);
     CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, uid INTEGER, expires INT);
     CREATE TABLE IF NOT EXISTS attempts(ip TEXT, t INT);
@@ -144,7 +144,7 @@ def auth(mode: str, data: dict, req: Request, response: Response):
             check(cur.rowcount,"Adresse déjà utilisée",409)
             uid = cur.lastrowid
         else:
-            check(row and hmac.compare_digest(row["pwd"], derived),"Identifiants incorrects",403)
+            check(row and hmac.compare_digest(row["pwd"], derived) and db.execute("SELECT 1 FROM users WHERE id=? AND pwd=?",(row["id"],derived)).fetchone(),"Identifiants incorrects",403)
             uid = row["id"]
         token = secrets.token_urlsafe(32)
         db.execute("DELETE FROM sessions WHERE expires<=? OR token=?", (now(),digest(req.cookies.get("ds",""))))
@@ -158,6 +158,38 @@ def auth(mode: str, data: dict, req: Request, response: Response):
 def logout(req: Request,response: Response):
     with database() as db:
         db.execute("DELETE FROM sessions WHERE token=?",(digest(req.cookies.get("ds","")),))
+    response.delete_cookie("ds")
+    return True
+
+
+@app.post("/api/account/{action}")
+def account(action: str, data: dict, response: Response, u=Depends(user)):
+    check(action in ("password","remove"),"Action invalide")
+    current = str(data.get("current",""))
+    check(hmac.compare_digest(password(current,u["salt"]),u["pwd"]),"Mot de passe incorrect",403)
+    if action=="password":
+        new = str(data.get("new",""))
+        check(12<=len(new)<=256 and new!=current,"Choisissez un nouveau mot de passe de 12 à 256 caractères")
+        salt = os.urandom(16)
+        derived = password(new,salt)
+    else:
+        check(data.get("confirm")==u["email"],"Adresse de confirmation incorrecte")
+    uid=u["id"]
+    with database() as db:
+        check(db.execute("SELECT id FROM users WHERE id=? AND pwd=?",(uid,u["pwd"])).fetchone(),"Session obsolète",403)
+        db.execute("DELETE FROM sessions WHERE uid=?",(uid,))
+        if action=="password":
+            db.execute("UPDATE users SET salt=?,pwd=? WHERE id=?",(salt,derived,uid))
+            log(db,uid,"Mot de passe modifié")
+        else:
+            db.execute("DELETE FROM shares WHERE doc IN (SELECT id FROM docs WHERE uid=?)",(uid,))
+            db.execute("DELETE FROM files WHERE id IN (SELECT id FROM docs WHERE uid=?)",(uid,))
+            db.execute("DELETE FROM docs WHERE uid=?",(uid,))
+            db.execute("DELETE FROM events WHERE uid=?",(uid,))
+            db.execute("UPDATE deliveries SET recipient=NULL WHERE recipient=?",(uid,))
+            db.execute("UPDATE deliveries SET sender=NULL WHERE sender=?",(uid,))
+            db.execute("DELETE FROM deliveries WHERE recipient IS NULL AND sender IS NULL")
+            db.execute("DELETE FROM users WHERE id=?",(uid,))
     response.delete_cookie("ds")
     return True
 
@@ -193,6 +225,7 @@ def metadata(cat,source,due):
 
 
 def put(db,uid,name,meta,ext,raw,delivery=None):
+    check(db.execute("SELECT 1 FROM users WHERE id=?",(uid,)).fetchone(),"Compte introuvable",404)
     used = db.execute("SELECT coalesce(sum(size),0) FROM docs WHERE uid=?",(uid,)).fetchone()[0]
     check(used+len(raw)<=quota,"Espace insuffisant")
     cur = db.execute("""INSERT OR IGNORE INTO docs(uid,name,cat,source,due,created,size,ext,hash,delivery)

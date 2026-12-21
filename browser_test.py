@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     p.locator('dialog button').first.click()
     p.set_viewport_size(dict(width=375,height=810))
     assert p.evaluate('document.documentElement.scrollWidth')<=375
-    p.locator('.mobile').click()
+    p.locator('header .mobile').click()
     click('Mes documents')
     p.fill('#search','été')
     assert p.locator('.title').count()==1
