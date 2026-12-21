@@ -27,6 +27,10 @@ import type { DocumentItem, ExportJobItem, FolderItem, Paginated, UserProfile } 
 interface Props {
   user: UserProfile;
   onRefreshUser: () => void;
+  embedded?: boolean;
+  viewMode?: 'all' | 'fav' | 'trash';
+  initialFolderId?: string | null;
+  externalQuery?: string;
 }
 
 const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
@@ -37,12 +41,38 @@ const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
   failed: { label: 'Échec', cls: 'bg-red-100 text-red-800' },
 };
 
-export function VaultView({ user, onRefreshUser }: Props) {
+export function VaultView({
+  user,
+  onRefreshUser,
+  embedded = false,
+  viewMode,
+  initialFolderId = null,
+  externalQuery,
+}: Props) {
   const [folders, setFolders] = useState<FolderItem[]>([]);
-  const [activeFolder, setActiveFolder] = useState<string | null>(null);
-  const [mode, setMode] = useState<'all' | 'fav' | 'trash'>('all');
-  const [query, setQuery] = useState('');
+  const [activeFolder, setActiveFolder] = useState<string | null>(initialFolderId);
+  const [mode, setMode] = useState<'all' | 'fav' | 'trash'>(viewMode ?? 'all');
+  const [query, setQuery] = useState(externalQuery ?? '');
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    if (viewMode) {
+      setMode(viewMode);
+      setPage(1);
+    }
+  }, [viewMode]);
+
+  useEffect(() => {
+    setActiveFolder(initialFolderId);
+    setPage(1);
+  }, [initialFolderId]);
+
+  useEffect(() => {
+    if (externalQuery !== undefined) {
+      setQuery(externalQuery);
+      setPage(1);
+    }
+  }, [externalQuery]);
   const [data, setData] = useState<Paginated<DocumentItem>>({ items: [], total: 0, page: 1, pages: 1 });
   const [newFolderName, setNewFolderName] = useState('');
   const [showFolderForm, setShowFolderForm] = useState(false);
@@ -240,8 +270,9 @@ export function VaultView({ user, onRefreshUser }: Props) {
   const quotaPct = Math.min(100, Math.round((user.used_bytes / Math.max(1, user.quota_bytes)) * 100));
 
   return (
-    <div className="grid lg:grid-cols-[240px_1fr] gap-6">
-      {/* Sidebar Folders */}
+    <div className={embedded ? 'space-y-4' : 'grid lg:grid-cols-[240px_1fr] gap-6'}>
+      {/* Sidebar Folders (shown only when not embedded in Employee classic sidebar shell) */}
+      {!embedded && (
       <aside className="space-y-5">
         <div className="bg-white rounded-xl border border-slate-200 p-4">
           <div className="flex justify-between text-xs font-medium text-slate-600 mb-1.5">
@@ -341,6 +372,7 @@ export function VaultView({ user, onRefreshUser }: Props) {
           </div>
         </div>
       </aside>
+      )}
 
       {/* Main Content */}
       <div className="space-y-4">
