@@ -4,9 +4,15 @@
 
 Application web française pour recevoir, classer, rechercher et partager des fichiers personnels ou RH. Les fonctions professionnelles sont activées selon la configuration et les droits du compte.
 
-**Version de validation.** Utiliser des données fictives. Les tests des connecteurs utilisent des doublures. Un contrôle de configuration et un manifeste signé localement ne valent ni certification, ni audit de conformité indépendant, ni horodatage qualifié.
+**Version de validation.** Utiliser des données fictives. Les tests des services externes utilisent des doublures. Un contrôle de configuration et un manifeste signé localement ne valent ni certification, ni audit de conformité indépendant, ni horodatage qualifié.
 
 [Configuration et exploitation](EXPLOITATION.md) · [Comparatif fonctionnel](COMPARATIF.md) · [Tests](https://github.com/RedakArraid/docusave/actions)
+
+## Mobile et collecte automatique
+
+- [Applications Android et iOS](mobile/README.md) et [compilations de validation](https://github.com/RedakArraid/docusave/actions/workflows/mobile.yml).
+- [Dépôt automatique par API et transfert de pièces jointes](COLLECTE.md). Chaque source doit être autorisée par le titulaire du coffre.
+- [Profil Côte d’Ivoire et pilote à Abidjan](COTE_D_IVOIRE.md). Pour activer les dossiers locaux et le fuseau d’Abidjan, définir `DOCUSAVE_MARKET=CI` dans `.env` avant le démarrage.
 
 ## Démarrer en local
 
@@ -62,6 +68,9 @@ python browser_test.py
 Le test navigateur crée un vrai compte fictif et un fichier dans l’instance de test. Lancer les tests sur une instance isolée. L’intégration continue installe les dépendances OCR, teste le serveur et Chromium, puis construit l’image Docker.
 
 ## Organisation
+
+- `collection.py` gère le dépôt partenaire, le cycle IMAP et la liste mobile.
+- `mobile/` contient le client Flutter partagé par Android et iOS.
 
 - `app.py` expose l’application FastAPI et les ressources statiques.
 - `core.py` gère comptes, sessions, fichiers, partage, export et SQLite.
