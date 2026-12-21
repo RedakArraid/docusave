@@ -17,7 +17,7 @@ async function collectionPage(target){
   target.insertAdjacentHTML('beforeend',`<section class="panel box">
    <div class="tag">Réception automatique</div><h2>Un dossier par source</h2>
    <p>Créez un accès de dépôt pour chaque émetteur de confiance. Les PDF et images sont classés dès réception. Un accès de dépôt ne permet pas de lire votre coffre.</p>
-   ${state.market==='CI'?'<p>En Côte d’Ivoire, vous pouvez par exemple classer les quittances d’eau et d’électricité dans Factures, et les reçus de frais scolaires dans Scolarité. Les organismes ne sont pas connectés par défaut.</p>':''}
+   ${state.country.collectionHint?`<p>${esc(state.country.collectionHint)}</p>`:''}
    <p>${mailAvailable?'Pour les factures par e-mail, configurez le transfert des pièces jointes vers l’adresse générée.':'Le relais e-mail est désactivé sur cette instance. Les dépôts par API restent disponibles.'}</p>
    ${btn('newsource','Ajouter une source','primary','plus')}${btn('syncsources','Actualiser')}
    </section>${lines||panel(empty('Aucune source active.'))}`)
@@ -34,7 +34,7 @@ async function sourceAction(a,i){
  if(a==='newsource'){
   popup('Nouvelle source',form('addsource',`<label>Nom de la source<input name="label" required maxlength="100" placeholder="Ex. Facture d’électricité"></label>
    <label>Mode de réception<select name="kind">${mailAvailable?'<option value="email">Pièces jointes par e-mail</option>':''}<option value="api">Dépôt par API partenaire</option></select></label>
-   <label>Classer dans<select name="cat">${options(state.categories,state.market==='CI'?'Factures':'Personnel')}</select></label>
+   <label>Classer dans<select name="cat">${options(state.categories,state.country.collectionDefault||'Personnel')}</select></label>
    <label class="accept"><input type="checkbox" required name="consent">J’autorise la collecte des fichiers transmis par cette source jusqu’à révocation.</label>`,'Activer la collecte'))
   return true
  }

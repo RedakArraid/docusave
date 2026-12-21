@@ -16,6 +16,7 @@ jobs:
       - run: python -m pip install -r requirements.txt playwright
       - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-fra poppler-utils fonts-dejavu-core
       - run: python -m unittest -v
+      - run: DOCUSAVE_MARKET=SN python -m unittest -v test_launch test_collection
       - run: python -m playwright install --with-deps chromium
       - run: |
           python -m uvicorn app:app --port 8765 --no-access-log &

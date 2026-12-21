@@ -3,6 +3,8 @@
     "label": "Côte d’Ivoire", "locale": "fr-CI", "timezone": "Africa/Abidjan",
     "prefix": "+225", "mobile": "0[157][0-9]{8}", "currency": "XOF",
     "categories": ["Factures","Scolarité","Assurances","Cotisations"],
+    "collectionHint": "En Côte d’Ivoire, classez les quittances d’eau et d’électricité dans Factures et les frais scolaires dans Scolarité. Les organismes ne sont pas connectés par défaut.",
+    "collectionDefault": "Factures",
     "wallets": ["Wave","Orange Money","MTN MoMo","Moov Money"],
     "sms": "twilio", "checkout": "cinetpay",
     "plans": {"Plus": [500,10240], "Premium": [1500,51200], "Famille": [2500,102400]}

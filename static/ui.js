@@ -63,7 +63,7 @@ function landing(body){
 function auth(register=false){
  state=null;ocrHits=[];plannedBatch=null;page='home';query=category=''
  landing(`<h1>${register?'Créer mon espace':'Bon retour'}</h1><p>${register?'Aucune invitation employeur nécessaire.':'Connectez-vous à votre espace personnel.'}</p>
- <form data-form="${register?'register':'login'}"><label>${config.country.prefix?'E-mail ou téléphone ('+esc(config.country.prefix)+')':'Adresse e-mail'}<input name="email" required autocomplete="username"></label>
+ <form data-form="${register?'register':'login'}"><label>${config.country.prefix&&(!register||config.sms)?'E-mail ou téléphone ('+esc(config.country.prefix)+')':'Adresse e-mail'}<input name="email" required autocomplete="username"></label>
  ${register&&config.sms?btn('sms','Recevoir le code SMS')+'<label>Code SMS si inscription par téléphone<input name="sms" inputmode="numeric" autocomplete="one-time-code"></label>':''}
  <label>Mot de passe<input name="password" type="password" minlength="12" maxlength="256" required autocomplete="${register?'new':'current'}-password"></label>
  <small>12 caractères minimum. ${register?'Vérifiez votre adresse pour permettre la récupération du compte.':''}</small>
@@ -213,7 +213,7 @@ document.addEventListener('click',async e=>{
 })
 document.addEventListener('submit',async e=>{
  e.preventDefault()
- const f=e.target,submit=f.querySelector('button'),fd=new FormData(f),data=Object.fromEntries(fd)
+ const f=e.target,submit=f.querySelector('button:not([type=button])'),fd=new FormData(f),data=Object.fromEntries(fd)
  const [a,i]=f.dataset.form.split(':')
  submit.disabled=true
  try{

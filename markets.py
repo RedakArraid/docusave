@@ -11,6 +11,14 @@ catalog=json.loads(Path(os.getenv("COUNTRY_CONFIG","countries.json")).read_text(
 market=os.getenv("DOCUSAVE_MARKET","").strip().upper()
 country=catalog[market or "DEFAULT"]
 ZoneInfo(country["timezone"])
+if market and (not re.fullmatch(r"[A-Z]{2}",market) or not re.fullmatch(r"[+][0-9]{1,3}",country["prefix"])):
+    raise ValueError("Profil pays ou indicatif invalide")
+re.compile(country["mobile"])
+if country["sms"] not in (None,"twilio") or country["checkout"] not in (None,"cinetpay"):
+    raise ValueError("Adaptateur inconnu")
+if any(not isinstance(c,str) or not c or len(c)>60 or "/" in c or "\\" in c or c in (".","..") for c in country["categories"]):
+    raise ValueError("Catégorie invalide")
+
 for plan,(price,mb) in country["plans"].items():
     if not re.fullmatch(r"[a-zA-Z0-9_-]+",plan) or type(price)!=int or price<=0 or type(mb)!=int or mb<=0:
         raise ValueError("Offre invalide")

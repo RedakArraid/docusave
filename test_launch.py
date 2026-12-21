@@ -122,3 +122,15 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(self.owner.post(url,json={"consent":True}).json()["Commande"],"BC-21")
         self.assertEqual(request.call_args.kwargs["params"],{"view":"clean"})
         self.assertEqual(self.owner.get("/api/file/"+str(doc)).content,pdf())
+
+    def test_country_isolation(self):
+        import markets, sqlite3
+        with sqlite3.connect(":memory:") as db:
+            db.executescript("CREATE TABLE users(id INTEGER PRIMARY KEY); CREATE TABLE docs(id INTEGER PRIMARY KEY,trash INT);")
+            markets.migrate(db)
+            with patch.object(markets,"market","SN" if market!="SN" else "CI"):
+                with self.assertRaises(RuntimeError):
+                    markets.migrate(db)
+        settings=self.owner.get("/api/country").json()
+        self.assertNotIn("TWILIO_AUTH_TOKEN",settings)
+        self.assertFalse(settings["sms"])

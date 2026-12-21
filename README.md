@@ -8,6 +8,10 @@ Application web française pour recevoir, classer, rechercher et partager des fi
 
 [Configuration et exploitation](EXPLOITATION.md) · [Comparatif fonctionnel](COMPARATIF.md) · [Tests](https://github.com/RedakArraid/docusave/actions)
 
+## Déploiement privé et pays
+
+Le [guide de lancement](LANCEMENT.md) détaille les profils CI et SN, l’inscription par SMS, les paiements Mobile Money, les portails administrateur et partenaire, les bénéficiaires et l’intégration facultative de [JIN](https://github.com/RedakArraid/jin-model). Pour une validation HTTPS locale avec des volumes jetables, utiliser `DOCUSAVE_MARKET=CI bash deploy/smoke.sh` depuis la racine du dépôt. Ne pas changer le pays d’un volume initialisé.
+
 ## Mobile et collecte automatique
 
 - [Applications Android et iOS](mobile/README.md) et [compilations de validation](https://github.com/RedakArraid/docusave/actions/workflows/mobile.yml).
@@ -48,6 +52,10 @@ Sous Windows, activer l’environnement avec `.venv\Scripts\Activate.ps1`. Pour 
 | Aperçu | Choisir **Reconnaître le texte** pour indexer localement une image ou les cinq premières pages d’un PDF. Rechercher ensuite deux caractères ou plus. |
 | Réceptions | Transmettre un code renouvelable à un expéditeur de confiance. Une copie reçue reste indépendante de l’original. Confirmer la réception pour mettre à jour le suivi de l’expéditeur. |
 | Partages et envois | Créer un lien révocable à usage unique de 24 heures, 7 jours ou 30 jours. Le téléchargement consomme le lien même si le transfert échoue ensuite. |
+| Famille | Inviter un bénéficiaire, puis accorder ou révoquer chaque accès après acceptation. |
+| Organismes | Donner un mandat de dépôt à un partenaire et suivre les pièces transmises. |
+| Abonnements | Consulter le quota et les paiements. Les offres Mobile Money dépendent de la configuration du pays. |
+| Administration | Attribuer une offre ou habiliter un organisme après validation du second facteur. |
 | Mon compte | Activer le TOTP, conserver les huit codes de secours, vérifier l’e-mail, lancer une vérification d’identité, changer le mot de passe, exporter le ZIP ou supprimer le compte. |
 | Portail employeur | Préparer un lot de 1 à 100 PDF distincts, vérifier le récapitulatif et confirmer avec le second facteur. Suivre les accusés de réception. |
 | Signatures et archives | Suivre les demandes Dropbox Sign, importer le PDF terminé, exporter les archives contrôlées et télécharger un rapport signé. |

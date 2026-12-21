@@ -4,17 +4,17 @@
 
 Commencer à Abidjan avec quelques PME et leurs prestataires de paie. Le cas d’usage initial est précis. Une entreprise distribue les bulletins et les attestations, chaque salarié les retrouve dans son coffre et conserve son accès lorsqu’il change d’employeur. Les factures d’eau ou d’électricité, les reçus de scolarité et les justificatifs de cotisations donnent ensuite une raison de conserver le compte au quotidien.
 
-Commercialiser d’abord la distribution auprès des entreprises, avec une tarification à tester en francs CFA (XOF) par salarié actif et un accès de base gratuit pour le particulier. Il s’agit d’une hypothèse commerciale. Aucun prélèvement, paiement Mobile Money ou abonnement n’est activé.
+Commercialiser d’abord la distribution auprès des entreprises, avec une tarification à tester en francs CFA (XOF) par salarié actif et un accès de base gratuit pour le particulier. Il s’agit d’une hypothèse commerciale. La facturation à l’entreprise reste à étudier. Les offres individuelles de 30 jours et le connecteur CinetPay sont disponibles, désactivés sans configuration marchande.
 
 ## Profil disponible
 
-Définir `DOCUSAVE_MARKET=CI` puis recréer le service. Le fichier `.env.example` inclut ce profil. Les installations existantes sans cette variable gardent leurs catégories originales. Ne pas supprimer le profil après avoir classé des documents dans les dossiers supplémentaires sans prévoir leur reclassement.
+Définir `DOCUSAVE_MARKET=CI` puis recréer le service. Le fichier `.env.example` inclut ce profil. Les installations existantes sans cette variable gardent leurs catégories originales. Le profil est lié à la base dès le premier démarrage de cette version. Voir le [guide multi-pays](LANCEMENT.md).
 
 - Interface française et calendrier web au fuseau Africa/Abidjan.
 - Dossiers supplémentaires **Factures**, **Scolarité**, **Assurances** et **Cotisations**, disponibles aussi sur mobile.
 - Liste mobile sans pièces jointes ni extraction OCR automatique. Filtre local sur les métadonnées chargées. Le téléchargement de chaque pièce est volontaire.
-- Capture photo redimensionnée et nouvelle tentative manuelle pendant la session après coupure.
-- Compte personnel indépendant de l’employeur, avec adresse e-mail et authentification TOTP disponible. L’inscription par numéro +225 seul et l’OTP par SMS ne sont pas implémentés.
+- Capture photo redimensionnée, scanner PDF, nouvelle tentative manuelle pendant la session après coupure et copies locales chiffrées sur demande.
+- Compte personnel indépendant de l’employeur, avec adresse e-mail et authentification TOTP disponible. Inscription par numéro +225 et code SMS disponible avec Twilio Verify configuré.
 
 ## Sources de documents
 
