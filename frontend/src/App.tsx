@@ -233,19 +233,18 @@ export default function App() {
           </button>
         </div>
 
-        <div className="px-2 mb-5 space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className={`text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full ${theme.badgeCls}`}>
-              {theme.badge}
-            </span>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-              {user.market_code}
-            </span>
+        {(isAdmin || isHr) && (
+          <div className="px-2 mb-5 space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className={`text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full ${theme.badgeCls}`}>
+                {theme.badge}
+              </span>
+            </div>
+            {activeOrgName && (
+              <p className="text-xs font-medium text-indigo-200/80 truncate">{activeOrgName}</p>
+            )}
           </div>
-          {activeOrgName && (
-            <p className="text-xs font-medium text-indigo-200/80 truncate">{activeOrgName}</p>
-          )}
-        </div>
+        )}
 
         <nav className="flex-1 overflow-y-auto space-y-1">
           {navItems.map(({ id, label, icon: Icon, badge }) => (
