@@ -33,6 +33,7 @@ import { CollectorsView } from './components/CollectorsView';
 import { AccountAuditView } from './components/AccountAuditView';
 import { AdminView, type AdminSection } from './components/AdminView';
 import { PublicShareView } from './components/PublicShareView';
+import { InviteAcceptView } from './components/InviteAcceptView';
 
 type AppTab =
   | 'home'
@@ -59,6 +60,7 @@ function defaultTabFor(u: UserProfile): AppTab {
 
 export default function App() {
   const shareMatch = window.location.pathname.match(/^\/share\/([^/]+)$/);
+  const inviteMatch = window.location.pathname.match(/^\/invite\/([^/]+)$/);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<AppTab>('home');
@@ -88,7 +90,7 @@ export default function App() {
   }, [applyUser]);
 
   useEffect(() => {
-    if (shareMatch) return;
+    if (shareMatch || inviteMatch) return;
     const verifyToken = new URLSearchParams(window.location.search).get('verify');
     if (verifyToken) {
       api('/api/v1/auth/verify-email', { method: 'POST', body: JSON.stringify({ token: verifyToken }) }, false)
@@ -105,6 +107,18 @@ export default function App() {
 
   if (shareMatch) {
     return <PublicShareView token={shareMatch[1]} />;
+  }
+
+  if (inviteMatch) {
+    return (
+      <InviteAcceptView
+        token={inviteMatch[1]}
+        onCompleted={() => {
+          window.history.replaceState({}, '', '/');
+          refreshUser(true);
+        }}
+      />
+    );
   }
 
   async function handleLogout() {

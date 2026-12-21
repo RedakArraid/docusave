@@ -70,3 +70,34 @@ async def send_delivery_notification(to_email: str, doc_name: str, org_name: str
         f"</div>"
     )
     return await send_email(to_email, subject, html, text)
+
+
+async def send_org_invite_email(
+    to_email: str,
+    org_name: str,
+    employee_name: str,
+    invite_code: str,
+    invite_token: str,
+) -> bool:
+    url = f"{get_settings().public_url.rstrip('/')}/invite/{invite_token}"
+    greeting = f"Bonjour {employee_name}," if employee_name.strip() else "Bonjour,"
+    subject = f"{org_name} vous invite sur Docusave (code {invite_code})"
+    text = (
+        f"{greeting}\n\n"
+        f"{org_name} vous invite à relier votre coffre-fort Docusave pour recevoir automatiquement "
+        f"vos bulletins de paie et documents RH.\n\n"
+        f"Lien direct d'invitation :\n{url}\n\n"
+        f"Code d'invitation : {invite_code}\n\n"
+        f"Si vous avez déjà un compte Docusave, vous pouvez aussi saisir ce code dans l'onglet Réceptions.\n"
+    )
+    html = (
+        f"<div style='font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px'>"
+        f"<h2 style='color:#0f172a'>{org_name} vous invite sur Docusave</h2>"
+        f"<p style='color:#334155'>{greeting}</p>"
+        f"<p style='color:#334155'>Reliez votre espace personnel à <strong>{org_name}</strong> pour recevoir automatiquement vos bulletins de paie et documents RH.</p>"
+        f"<p style='margin:24px 0'><a href='{url}' style='background:#4338ca;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600'>Accepter et relier mon compte</a></p>"
+        f"<p style='color:#475569;font-size:14px'>Code d’invitation : <strong style='font-family:monospace;background:#f1f5f9;padding:4px 8px;border-radius:6px'>{invite_code}</strong></p>"
+        f"<p style='color:#64748b;font-size:12px'>Vous avez déjà un compte ? Saisissez ce code dans l’onglet <strong>Réceptions</strong>.</p>"
+        f"</div>"
+    )
+    return await send_email(to_email, subject, html, text)

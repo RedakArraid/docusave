@@ -1,5 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Copy, Check, RotateCw, CheckCircle2, Inbox, Eye, Download, X, Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  Copy,
+  Check,
+  RotateCw,
+  CheckCircle2,
+  Inbox,
+  Eye,
+  Download,
+  X,
+  Sparkles,
+  Building2,
+  Link2,
+  Unlink,
+} from 'lucide-react';
 import { api, formatDate } from '../lib/api';
 import type { DeliveryItem, UserProfile } from '../lib/types';
 
@@ -8,8 +21,19 @@ interface Props {
   onRefreshUser: () => void;
 }
 
+interface LinkedEmployer {
+  id: string;
+  org_id: string;
+  org_name: string;
+  org_verified: boolean;
+  employee_ref: string;
+  linked_at: string | null;
+}
+
 export function EmployeeInboxView({ user, onRefreshUser }: Props) {
   const [received, setReceived] = useState<DeliveryItem[]>([]);
+  const [employers, setEmployers] = useState<LinkedEmployer[]>([]);
+  const [inviteCode, setInviteCode] = useState('');
   const [copied, setCopied] = useState(false);
   const [rotating, setRotating] = useState(false);
   const [msg, setMsg] = useState('');
@@ -17,8 +41,12 @@ export function EmployeeInboxView({ user, onRefreshUser }: Props) {
   const [preview, setPreview] = useState<{ name: string; url: string } | null>(null);
 
   const load = useCallback(async () => {
-    const res = await api<{ sent: DeliveryItem[]; received: DeliveryItem[] }>('/api/v1/deliveries');
-    setReceived(res.received);
+    const [delRes, empRes] = await Promise.all([
+      api<{ sent: DeliveryItem[]; received: DeliveryItem[] }>('/api/v1/deliveries'),
+      api<LinkedEmployer[]>('/api/v1/me/employers'),
+    ]);
+    setReceived(delRes.received);
+    setEmployers(empRes);
   }, []);
 
   useEffect(() => {
@@ -43,13 +71,36 @@ export function EmployeeInboxView({ user, onRefreshUser }: Props) {
     }
   }
 
+  async function handleClaimCode(e: FormEvent) {
+    e.preventDefault();
+    setError('');
+    setMsg('');
+    try {
+      const res = await api<{ organization_name: string }>('/api/v1/invites/claim', {
+        method: 'POST',
+        body: JSON.stringify({ code_or_token: inviteCode.trim() }),
+      });
+      setInviteCode('');
+      setMsg(`Votre compte est maintenant relié à ${res.organization_name}.`);
+      await load();
+    } catch (e2) {
+      setError(e2 instanceof Error ? e2.message : 'Code d’invitation invalide');
+    }
+  }
+
+  async function handleUnlink(id: string) {
+    setError('');
+    await api(`/api/v1/me/employers/${id}`, { method: 'DELETE' });
+    setMsg('Liaison supprimée.');
+    await load();
+  }
+
   async function handlePreview(d: DeliveryItem) {
     if (!d.recipient_document_id) return;
     setError('');
     try {
       const blob = await api<Blob>(`/api/v1/documents/${d.recipient_document_id}/download?preview=true`);
       setPreview({ name: d.document_name, url: URL.createObjectURL(blob) });
-      // Auto-marked as consulted on the server during preview
       await Promise.all([load(), onRefreshUser()]);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Aperçu indisponible');
@@ -67,7 +118,6 @@ export function EmployeeInboxView({ user, onRefreshUser }: Props) {
       a.download = d.document_name;
       a.click();
       URL.revokeObjectURL(url);
-      // Auto-marked as consulted on the server during download
       await Promise.all([load(), onRefreshUser()]);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Téléchargement indisponible');
@@ -85,6 +135,58 @@ export function EmployeeInboxView({ user, onRefreshUser }: Props) {
 
       {msg && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">{msg}</div>}
       {error && <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">{error}</div>}
+
+      {/* Link an employer / organization with invite code */}
+      <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+        <div>
+          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <Link2 className="w-4 h-4 text-teal-700" /> Relier un employeur ou organisme
+          </h2>
+          <p className="text-xs text-slate-500 mt-1">
+            Saisissez le code d’invitation reçu (ex. <code className="font-mono">DS-4829-K7</code>) pour connecter automatiquement votre espace.
+          </p>
+        </div>
+
+        <form onSubmit={handleClaimCode} className="flex flex-wrap gap-2">
+          <input
+            required
+            value={inviteCode}
+            onChange={(e) => setInviteCode(e.target.value)}
+            placeholder="Code d’invitation (ex. DS-4829-K7)"
+            className="flex-1 min-w-[200px] px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono uppercase outline-none focus:ring-2 focus:ring-teal-500"
+          />
+          <button className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">
+            Connecter
+          </button>
+        </form>
+
+        {employers.length > 0 && (
+          <div className="pt-2 border-t border-slate-100 space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Organismes liés</p>
+            {employers.map((emp) => (
+              <div key={emp.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 text-xs">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Building2 className="w-4 h-4 text-teal-700 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="font-semibold text-slate-900 truncate">
+                      {emp.org_name}
+                      {emp.org_verified && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">Vérifiée</span>}
+                    </p>
+                    <p className="text-slate-500">Relié le {formatDate(emp.linked_at)}{emp.employee_ref ? ` · Réf. ${emp.employee_ref}` : ''}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleUnlink(emp.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-red-600 hover:bg-red-50 font-medium"
+                >
+                  <Unlink className="w-3.5 h-3.5" /> Délier
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
         <div>
