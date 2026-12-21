@@ -23,8 +23,8 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         if: matrix.platform == 'android'
         with:
           distribution: temurin
@@ -32,6 +32,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.44.0'
           cache: true
       - run: bash prepare.sh
       - run: flutter analyze lib test
@@ -44,7 +45,7 @@ jobs:
           ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app simulator.zip
           flutter build ios --release --no-codesign
           ditto -c -k --keepParent build/ios/iphoneos/Runner.app unsigned.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: docusave-${{ matrix.platform }}-test
           if-no-files-found: error
