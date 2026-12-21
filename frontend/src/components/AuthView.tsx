@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { ShieldCheck, Lock, Globe, User, Building2 } from 'lucide-react';
+import { Lock, Globe, User, Building2 } from 'lucide-react';
 import { api } from '../lib/api';
 import type { UserProfile } from '../lib/types';
+import { DocusaveLogo } from './DocusaveLogo';
 
 interface Props {
   onAuthenticated: (user: UserProfile) => void;
@@ -59,11 +60,12 @@ export function AuthView({ onAuthenticated }: Props) {
       <div className="w-full max-w-4xl grid md:grid-cols-2 bg-white rounded-2xl shadow-2xl overflow-hidden">
         <div className="bg-slate-900 text-white p-8 md:p-10 flex flex-col justify-between">
           <div>
-            <div className="inline-flex items-center gap-2.5 text-teal-400 font-semibold text-lg mb-8">
-              <ShieldCheck className="w-7 h-7" />
-              <span>Docusave</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 font-medium">V2</span>
-            </div>
+            <DocusaveLogo
+              size={36}
+              variant="vibrant"
+              className="mb-8"
+              textClassName="text-white text-2xl font-bold tracking-tight"
+            />
             <h1 className="text-2xl md:text-3xl font-bold leading-tight mb-4">
               Votre coffre-fort documentaire personnel et RH, chiffré dès l’origine.
             </h1>

@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ShieldCheck, Building2, CheckCircle2, Link2, ArrowRightLeft } from 'lucide-react';
+import { Building2, CheckCircle2, Link2, ArrowRightLeft } from 'lucide-react';
 import { api } from '../lib/api';
 import type { UserProfile } from '../lib/types';
+import { DocusaveLogo } from './DocusaveLogo';
 
 interface InvitePreview {
   org_name: string;
@@ -111,10 +112,11 @@ export function InviteAcceptView({ token, onCompleted }: Props) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 space-y-6">
-        <div className="flex items-center gap-2 text-indigo-700 font-bold text-lg">
-          <ShieldCheck className="w-6 h-6" />
-          <span>Docusave</span>
-        </div>
+        <DocusaveLogo
+          size={30}
+          variant="color"
+          textClassName="text-slate-900 text-lg font-bold tracking-tight"
+        />
 
         {error && !invite && (
           <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">{error}</div>

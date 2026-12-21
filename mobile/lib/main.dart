@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -10,6 +11,53 @@ import 'client.dart';
 import 'offline.dart';
 
 void main() => runApp(const Docusave());
+
+class DocusaveMark extends StatelessWidget {
+  const DocusaveMark({super.key, this.size = 64});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(painter: _DocusaveMarkPainter()),
+      );
+}
+
+class _DocusaveMarkPainter extends CustomPainter {
+  static const _blade = [
+    Offset(32.55, 16.08),
+    Offset(50, 6),
+    Offset(67.45, 16.08),
+    Offset(67.45, 36.23),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 100.0;
+    final center = Offset(50 * scale, 50 * scale);
+    final indigo = Paint()..color = const Color(0xff4338ca);
+    final teal = Paint()..color = const Color(0xff0f766e);
+
+    final path = Path()..moveTo(_blade[0].dx * scale, _blade[0].dy * scale);
+    for (final pt in _blade.skip(1)) {
+      path.lineTo(pt.dx * scale, pt.dy * scale);
+    }
+    path.close();
+
+    for (var k = 0; k < 6; k++) {
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.rotate(k * math.pi / 3);
+      canvas.translate(-center.dx, -center.dy);
+      canvas.drawPath(path, k.isEven ? indigo : teal);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
 
 class Docusave extends StatelessWidget {
   const Docusave({super.key});
@@ -276,8 +324,9 @@ class _VaultState extends State<Vault> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.shield_outlined, size: 58, color: Color(0xff087868)),
-                const Text('Docusave V2', textAlign: TextAlign.center, style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
+                const Center(child: DocusaveMark(size: 64)),
+                const SizedBox(height: 12),
+                const Text('Docusave', textAlign: TextAlign.center, style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
                 const Text('Coffre-fort documentaire chiffré', textAlign: TextAlign.center),
                 const SizedBox(height: 28),
                 TextField(

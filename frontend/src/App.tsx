@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ShieldCheck,
   FolderLock,
   Share2,
   Building2,
@@ -34,6 +33,7 @@ import { AccountAuditView } from './components/AccountAuditView';
 import { AdminView, type AdminSection } from './components/AdminView';
 import { PublicShareView } from './components/PublicShareView';
 import { InviteAcceptView } from './components/InviteAcceptView';
+import { DocusaveMark } from './components/DocusaveLogo';
 
 type AppTab =
   | 'home'
@@ -131,7 +131,12 @@ export default function App() {
   }
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center text-slate-400 text-sm">Chargement de Docusave…</div>;
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 text-slate-400 text-sm">
+        <DocusaveMark size={32} variant="color" />
+        <span>Chargement de Docusave…</span>
+      </div>
+    );
   }
 
   if (!user) {
@@ -146,7 +151,6 @@ export default function App() {
     ? {
         badge: 'ADMIN',
         badgeCls: 'bg-amber-500/20 text-amber-300 border border-amber-400/30',
-        logoCls: 'bg-amber-500/20 text-amber-300',
         activeCls: 'bg-amber-500/20 text-amber-300',
         avatarCls: 'bg-amber-100 text-amber-900 hover:bg-amber-200',
         barCls: 'bg-amber-400',
@@ -155,7 +159,6 @@ export default function App() {
       ? {
           badge: 'PORTAIL RH',
           badgeCls: 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/30',
-          logoCls: 'bg-indigo-500/20 text-indigo-300',
           activeCls: 'bg-indigo-600/30 text-indigo-200',
           avatarCls: 'bg-indigo-100 text-indigo-900 hover:bg-indigo-200',
           barCls: 'bg-indigo-400',
@@ -163,7 +166,6 @@ export default function App() {
       : {
           badge: 'SALARIÉ',
           badgeCls: 'bg-teal-500/20 text-teal-300 border border-teal-400/30',
-          logoCls: 'bg-teal-500/20 text-teal-300',
           activeCls: 'bg-teal-600/20 text-teal-300',
           avatarCls: 'bg-teal-100 text-teal-800 hover:bg-teal-200',
           barCls: 'bg-teal-400',
@@ -232,10 +234,8 @@ export default function App() {
       >
         <div className="flex items-center justify-between px-2 mb-6">
           <div className="flex items-center gap-2.5 font-bold text-white">
-            <span className={`p-1.5 rounded-lg ${theme.logoCls}`}>
-              <ShieldCheck className="w-5 h-5" />
-            </span>
-            <span className="text-lg tracking-tight">Docusave</span>
+            <DocusaveMark size={30} variant="vibrant" className="shrink-0" />
+            <span className="text-lg font-bold tracking-tight text-white">Docusave</span>
           </div>
           <button
             type="button"

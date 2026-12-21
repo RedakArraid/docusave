@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <polygon points="32.55,16.08 50,6 67.45,16.08 67.45,36.23" fill="#4338CA" transform="rotate(0 50 50)" />
+  <polygon points="32.55,16.08 50,6 67.45,16.08 67.45,36.23" fill="#0F766E" transform="rotate(60 50 50)" />
+  <polygon points="32.55,16.08 50,6 67.45,16.08 67.45,36.23" fill="#4338CA" transform="rotate(120 50 50)" />
+  <polygon points="32.55,16.08 50,6 67.45,16.08 67.45,36.23" fill="#0F766E" transform="rotate(180 50 50)" />
+  <polygon points="32.55,16.08 50,6 67.45,16.08 67.45,36.23" fill="#4338CA" transform="rotate(240 50 50)" />
+  <polygon points="32.55,16.08 50,6 67.45,16.08 67.45,36.23" fill="#0F766E" transform="rotate(300 50 50)" />
+</svg>

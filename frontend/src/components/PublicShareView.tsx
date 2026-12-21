@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Download, Lock, FileText, ShieldCheck } from 'lucide-react';
+import { Download, Lock, FileText } from 'lucide-react';
 import { api, formatBytes, formatDate } from '../lib/api';
+import { DocusaveMark } from './DocusaveLogo';
 
 interface SharePreview {
   document_name: string;
@@ -53,9 +54,12 @@ export function PublicShareView({ token }: { token: string }) {
   return (
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-lg max-w-md w-full p-8 border border-slate-200">
-        <div className="flex items-center gap-2 text-teal-700 font-semibold mb-6">
-          <ShieldCheck className="w-6 h-6" />
-          <span>Docusave · Partage sécurisé</span>
+        <div className="flex items-center gap-2.5 text-slate-900 font-bold mb-6">
+          <DocusaveMark size={28} variant="color" className="shrink-0" />
+          <span>
+            Docusave <span className="font-normal text-slate-400">·</span>{' '}
+            <span className="text-teal-700 font-medium text-sm">Partage sécurisé</span>
+          </span>
         </div>
 
         {error && !preview && (
