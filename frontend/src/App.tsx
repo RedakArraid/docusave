@@ -162,14 +162,14 @@ export default function App() {
         { id: 'admin-orgs', label: 'Organisations RH', icon: Building2 },
         { id: 'admin-audit', label: 'Journal & Intégrité', icon: ScrollText },
         { id: 'admin-system', label: 'Système & Worker', icon: Activity },
-        { id: 'account', label: 'Sécurité & Mon compte', icon: Settings },
+        { id: 'account', label: 'Mon compte', icon: Settings },
       ]
     : isHr
       ? [
           { id: 'hr', label: 'Portail RH', icon: Building2 },
           { id: 'docs', label: 'Documents sources', icon: FileStack },
           { id: 'sharing', label: 'Partages', icon: Share2 },
-          { id: 'account', label: 'Sécurité & Audit', icon: Settings },
+          { id: 'account', label: 'Mon compte', icon: Settings },
         ]
       : [
           { id: 'home', label: 'Vue d’ensemble', icon: LayoutDashboard },
