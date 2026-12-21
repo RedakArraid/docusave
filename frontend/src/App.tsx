@@ -180,7 +180,7 @@ export default function App() {
           { id: 'collectors', label: 'Collecte automatique', icon: Webhook },
           { id: 'billing', label: 'Abonnements', icon: CreditCard },
           { id: 'trash', label: 'Corbeille', icon: Trash2 },
-          { id: 'account', label: 'Sécurité & Audit', icon: Settings },
+          { id: 'account', label: 'Mon compte', icon: Settings },
         ];
 
   const quotaPct = Math.min(100, Math.round((user.used_bytes / Math.max(1, user.quota_bytes)) * 100));

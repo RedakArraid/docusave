@@ -73,7 +73,7 @@ export function EmployeeHomeView({ user, onRefreshUser, onOpenFolder, onViewAllD
         await uploadFileResumable(file, null, 'Import web', '', (pct) => setUploadPct(pct));
       }
       setUploadPct(null);
-      setNotice('Document envoyé en quarantaine pour vérification et chiffrement.');
+      setNotice('Document ajouté à votre coffre.');
       await Promise.all([loadData(), onRefreshUser()]);
     } catch (err) {
       setUploadPct(null);
@@ -142,7 +142,7 @@ export function EmployeeHomeView({ user, onRefreshUser, onOpenFolder, onViewAllD
       <section className="bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200/80 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="space-y-3">
           <p className="text-[11px] font-bold tracking-widest uppercase text-teal-700">
-            Mon espace personnel{user.market?.label ? ` · ${user.market.label}` : ''}
+            Mon espace personnel
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
             Mon coffre documentaire
@@ -186,7 +186,7 @@ export function EmployeeHomeView({ user, onRefreshUser, onOpenFolder, onViewAllD
       {uploadPct !== null && (
         <div className="bg-teal-50 border border-teal-200 rounded-xl p-3">
           <div className="flex justify-between text-xs text-teal-800 mb-1">
-            <span>Envoi résumable chiffré en cours…</span>
+            <span>Envoi en cours…</span>
             <span>{uploadPct}%</span>
           </div>
           <div className="h-1.5 bg-teal-100 rounded-full overflow-hidden">
@@ -323,7 +323,6 @@ export function EmployeeHomeView({ user, onRefreshUser, onOpenFolder, onViewAllD
                   <p className="text-sm font-semibold text-slate-900 truncate">{d.name}</p>
                   <p className="text-xs text-slate-500 truncate">
                     {d.source} · {formatBytes(d.size_bytes)}
-                    {d.ocr_status === 'done' && ' · OCR prêt'}
                   </p>
                 </button>
                 {d.folder_name && (

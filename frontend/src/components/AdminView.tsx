@@ -220,7 +220,7 @@ export function AdminView({ section }: { section: AdminSection }) {
             <div className="bg-white rounded-2xl border border-slate-200 p-5">
               <p className="text-xs text-slate-500 flex items-center gap-1.5"><Users className="w-4 h-4 text-amber-600" /> Utilisateurs</p>
               <p className="text-3xl font-bold text-slate-900 mt-2">{overview.users_total}</p>
-              <p className="text-[11px] text-slate-500 mt-1">{overview.users_employees} salariés · {overview.users_hr} RH · {overview.users_admins} admin</p>
+              <p className="text-[11px] text-slate-500 mt-1">{overview.users_employees} particuliers · {overview.users_hr} RH · {overview.users_admins} admin</p>
             </div>
             <div className="bg-white rounded-2xl border border-slate-200 p-5">
               <p className="text-xs text-slate-500 flex items-center gap-1.5"><Building2 className="w-4 h-4 text-indigo-600" /> Organisations RH</p>
@@ -294,7 +294,7 @@ export function AdminView({ section }: { section: AdminSection }) {
                 className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"
               >
                 <option value="">Tous les profils</option>
-                <option value="employee">Salarié</option>
+                <option value="employee">Particulier</option>
                 <option value="hr">RH / Entreprise</option>
               </select>
             </div>
@@ -325,7 +325,7 @@ export function AdminView({ section }: { section: AdminSection }) {
                         onChange={(e) => patchUser(u.id, { account_type: e.target.value })}
                         className="px-2 py-1 border border-slate-200 rounded-lg bg-white text-xs"
                       >
-                        <option value="employee">Salarié</option>
+                        <option value="employee">Particulier</option>
                         <option value="hr">RH</option>
                       </select>
                     </td>

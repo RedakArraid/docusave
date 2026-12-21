@@ -79,7 +79,7 @@ export function EmployeeInboxView({ user, onRefreshUser }: Props) {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Réceptions</h1>
         <p className="text-xs text-slate-500 mt-1">
-          Les documents transmis par votre employeur sont déposés directement dans votre coffre. Aucune confirmation manuelle n’est requise : l’ouverture ou le téléchargement enregistre automatiquement la consultation.
+          Les documents qui vous sont transmis (employeur, organisme ou proche) arrivent directement dans votre coffre.
         </p>
       </div>
 
@@ -90,7 +90,7 @@ export function EmployeeInboxView({ user, onRefreshUser }: Props) {
         <div>
           <h2 className="text-base font-bold text-slate-900">Mon code de réception</h2>
           <p className="text-xs text-slate-500 mt-1">
-            Communiquez ce code à votre employeur RH ou un expéditeur de confiance pour recevoir des documents.
+            Communiquez ce code à un expéditeur de confiance (employeur, organisme, proche) pour recevoir des documents.
             Il ne donne aucun accès à vos fichiers existants.
           </p>
         </div>
@@ -145,7 +145,6 @@ export function EmployeeInboxView({ user, onRefreshUser }: Props) {
                   <p className="text-xs text-slate-500 mt-0.5">
                     Expéditeur : <strong>{d.sender_label}</strong> · Reçu le {formatDate(d.created_at)}
                   </p>
-                  <p className="text-[10px] font-mono text-slate-400 mt-1">SHA-256 : {d.sha256.slice(0, 24)}…</p>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">

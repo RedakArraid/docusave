@@ -68,8 +68,8 @@ export function AuthView({ onAuthenticated }: Props) {
               Votre coffre-fort documentaire personnel et RH, chiffré dès l’origine.
             </h1>
             <p className="text-slate-300 text-sm leading-relaxed">
-              Deux expériences dédiées : un espace <strong>Salarié</strong> pour recevoir, classer et conserver
-              vos justificatifs, et un <strong>Portail RH</strong> pour distribuer vos bulletins en masse.
+              Deux expériences dédiées : un <strong>Espace personnel</strong> pour recevoir, classer et conserver
+              vos documents, et un <strong>Portail RH</strong> pour distribuer vos bulletins en masse.
             </p>
           </div>
           <div className="mt-8 space-y-3 text-xs text-slate-300">
@@ -123,10 +123,10 @@ export function AuthView({ onAuthenticated }: Props) {
                     >
                       <div className="flex items-center gap-2 font-semibold text-xs text-slate-900">
                         <User className={`w-4 h-4 ${accountType === 'employee' ? 'text-teal-700' : 'text-slate-400'}`} />
-                        <span>Salarié / Particulier</span>
+                        <span>Particulier</span>
                       </div>
                       <p className="text-[11px] text-slate-500 mt-1 leading-snug">
-                        Coffre personnel & réception de bulletins
+                        Mon espace personnel & coffre documentaire
                       </p>
                     </button>
 
@@ -251,7 +251,7 @@ export function AuthView({ onAuthenticated }: Props) {
                   ? 'Se connecter'
                   : accountType === 'hr'
                     ? 'Ouvrir mon Portail RH'
-                    : 'Ouvrir mon coffre salarié'}
+                    : 'Ouvrir mon espace personnel'}
             </button>
           </form>
         </div>

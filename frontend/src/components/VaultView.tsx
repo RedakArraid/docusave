@@ -16,10 +16,7 @@ import {
   RefreshCw,
   ArrowLeft,
   ChevronRight,
-  Copy,
-  Check,
   Building2,
-  Inbox,
 } from 'lucide-react';
 import { api, formatBytes, formatDate, uploadFileResumable } from '../lib/api';
 import type { DocumentItem, ExportJobItem, FolderItem, Paginated, UserProfile } from '../lib/types';
@@ -78,8 +75,8 @@ export function VaultView({
   const [showFolderForm, setShowFolderForm] = useState(false);
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [uploadPct, setUploadPct] = useState<number | null>(null);
-  const [copiedCode, setCopiedCode] = useState(false);
   const [notice, setNotice] = useState('');
+  const isPersonal = !user.is_admin && user.account_type !== 'hr';
   const [error, setError] = useState('');
   const [previewDoc, setPreviewDoc] = useState<{ doc: DocumentItem; url: string } | null>(null);
   const [exportsList, setExportsList] = useState<ExportJobItem[]>([]);
@@ -144,7 +141,7 @@ export function VaultView({
         setUploadPct(0);
         await uploadFileResumable(file, activeFolder, 'Import web', '', (pct) => setUploadPct(pct));
       }
-      setNotice('Document envoyé en quarantaine pour vérification et chiffrement.');
+      setNotice(isPersonal ? 'Document ajouté à votre coffre.' : 'Document envoyé en quarantaine pour vérification et chiffrement.');
       setUploadPct(null);
       await Promise.all([loadDocs(), loadFolders(), onRefreshUser()]);
     } catch (err) {
@@ -376,8 +373,8 @@ export function VaultView({
 
       {/* Main Content */}
       <div className="space-y-4">
-        {/* Account-type context banner */}
-        {user.account_type === 'hr' ? (
+        {/* Account-type context banner (HR only; personal space stays clean) */}
+        {user.account_type === 'hr' && (
           <div className="bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3 flex items-center gap-3">
             <div className="p-2 rounded-lg bg-indigo-100 text-indigo-700 shrink-0">
               <Building2 className="w-4 h-4" />
@@ -389,51 +386,21 @@ export function VaultView({
               </p>
             </div>
           </div>
-        ) : (
-          <div className="bg-teal-50/80 border border-teal-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-teal-950">Espace Salarié · Mon code de réception</p>
-              <p className="text-[11px] text-teal-800 mt-0.5">
-                Communiquez ce code à votre employeur RH pour recevoir vos bulletins directement dans votre coffre :
-                <code className="ml-1.5 px-1.5 py-0.5 rounded bg-white border border-teal-200 font-mono text-[11px] text-slate-900">
-                  {user.reception_code}
-                </code>
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              {user.pending_acks > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-100 border border-teal-300 text-teal-900 text-[11px] font-semibold">
-                  <Inbox className="w-3.5 h-3.5" />
-                  {user.pending_acks} nouveau{user.pending_acks > 1 ? 'x' : ''} document{user.pending_acks > 1 ? 's' : ''} reçu{user.pending_acks > 1 ? 's' : ''}
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText(user.reception_code);
-                  setCopiedCode(true);
-                  setTimeout(() => setCopiedCode(false), 2000);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-teal-300 hover:bg-teal-100 text-teal-900 text-xs font-medium transition"
-              >
-                {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedCode ? 'Copié' : 'Copier'}
-              </button>
-            </div>
-          </div>
         )}
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setPage(1); }}
-              placeholder="Recherche plein texte (nom, source, contenu OCR)…"
-              className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-500"
-            />
-          </div>
+          {!embedded && (
+            <div className="relative flex-1 min-w-[200px]">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+                placeholder="Rechercher un document…"
+                className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+          )}
 
           <button
             onClick={() => (showFolderForm ? setShowFolderForm(false) : openNewFolderForm())}
@@ -507,7 +474,7 @@ export function VaultView({
         {uploadPct !== null && (
           <div className="bg-teal-50 border border-teal-200 rounded-xl p-3">
             <div className="flex justify-between text-xs text-teal-800 mb-1">
-              <span>Envoi résumable chiffré en cours…</span>
+              <span>{isPersonal ? 'Envoi en cours…' : 'Envoi résumable chiffré en cours…'}</span>
               <span>{uploadPct}%</span>
             </div>
             <div className="h-1.5 bg-teal-100 rounded-full overflow-hidden">
@@ -620,7 +587,11 @@ export function VaultView({
               <p className="text-sm font-medium text-slate-600">
                 {currentFolder ? `Aucun document dans « ${currentFolder.name} »` : 'Aucun document ici'}
               </p>
-              <p className="text-xs mt-1">Glissez un PDF, PNG ou JPEG (jusqu’à 25 Mo) pour lancer le chiffrement et l’OCR.</p>
+              <p className="text-xs mt-1">
+                {isPersonal
+                  ? 'Glissez un PDF, PNG ou JPEG ici (jusqu’à 25 Mo).'
+                  : 'Glissez un PDF, PNG ou JPEG (jusqu’à 25 Mo) pour lancer le chiffrement et l’OCR.'}
+              </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -629,7 +600,7 @@ export function VaultView({
                   <tr>
                     <th className="px-4 py-3 text-left font-medium">Document</th>
                     <th className="px-4 py-3 text-left font-medium">Dossier</th>
-                    <th className="px-4 py-3 text-left font-medium">Statut / OCR</th>
+                    {!isPersonal && <th className="px-4 py-3 text-left font-medium">Statut / OCR</th>}
                     <th className="px-4 py-3 text-right font-medium">Taille</th>
                     <th className="px-4 py-3 text-right font-medium">Actions</th>
                   </tr>
@@ -643,11 +614,18 @@ export function VaultView({
                           <div className="flex items-start gap-2.5">
                             <FileText className="w-4 h-4 text-teal-700 mt-0.5 shrink-0" />
                             <div className="min-w-0">
-                              <p className="font-medium text-slate-900 truncate max-w-[260px]">
-                                {doc.name}<span className="text-slate-400 font-normal">.{doc.ext}</span>
-                              </p>
+                              <div className="flex items-center gap-2">
+                                <p className="font-medium text-slate-900 truncate max-w-[260px]">
+                                  {doc.name}<span className="text-slate-400 font-normal">.{doc.ext}</span>
+                                </p>
+                                {isPersonal && doc.status !== 'ready' && (
+                                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${doc.status === 'failed' || doc.status === 'infected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}>
+                                    {doc.status === 'failed' || doc.status === 'infected' ? 'Erreur' : 'Traitement…'}
+                                  </span>
+                                )}
+                              </div>
                               <p className="text-xs text-slate-500">{doc.source} · {formatDate(doc.created_at)}</p>
-                              {doc.ocr_excerpt && (
+                              {!isPersonal && doc.ocr_excerpt && (
                                 <p className="text-[11px] text-slate-400 truncate max-w-[320px] mt-0.5">« {doc.ocr_excerpt} »</p>
                               )}
                             </div>
@@ -666,17 +644,19 @@ export function VaultView({
                             ))}
                           </select>
                         </td>
-                        <td className="px-4 py-3">
-                          <div className="flex flex-wrap gap-1.5">
-                            <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${st.cls}`}>{st.label}</span>
-                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                              OCR: {doc.ocr_status}
-                            </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-500">
-                              KEK v{doc.kek_version}
-                            </span>
-                          </div>
-                        </td>
+                        {!isPersonal && (
+                          <td className="px-4 py-3">
+                            <div className="flex flex-wrap gap-1.5">
+                              <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${st.cls}`}>{st.label}</span>
+                              <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                                OCR: {doc.ocr_status}
+                              </span>
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-500">
+                                KEK v{doc.kek_version}
+                              </span>
+                            </div>
+                          </td>
+                        )}
                         <td className="px-4 py-3 text-right text-xs text-slate-500 whitespace-nowrap">{formatBytes(doc.size_bytes)}</td>
                         <td className="px-4 py-3">
                           <div className="flex items-center justify-end gap-1">
@@ -691,9 +671,11 @@ export function VaultView({
                                 <button onClick={() => handleDownload(doc)} disabled={doc.status !== 'ready'} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 disabled:opacity-30" title="Télécharger">
                                   <Download className="w-4 h-4" />
                                 </button>
-                                <button onClick={() => handleTriggerOcr(doc)} disabled={doc.status !== 'ready'} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 disabled:opacity-30" title="Relancer OCR">
-                                  <ScanText className="w-4 h-4" />
-                                </button>
+                                {!isPersonal && (
+                                  <button onClick={() => handleTriggerOcr(doc)} disabled={doc.status !== 'ready'} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 disabled:opacity-30" title="Relancer OCR">
+                                    <ScanText className="w-4 h-4" />
+                                  </button>
+                                )}
                               </>
                             )}
                             {doc.trashed && (
@@ -727,7 +709,7 @@ export function VaultView({
 
         {exportsList.length > 0 && (
           <div className="bg-white rounded-xl border border-slate-200 p-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Exports ZIP asynchrones</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Exports ZIP</h3>
             <div className="space-y-2">
               {exportsList.slice(0, 3).map((job) => (
                 <div key={job.id} className="flex items-center justify-between text-xs p-2 rounded-lg bg-slate-50">
