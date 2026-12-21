@@ -328,7 +328,8 @@ class OrgEmployee(Base):
     employee_ref: Mapped[str] = mapped_column(String(64), default="", nullable=False)
     invite_code: Mapped[str] = mapped_column(String(24), unique=True, index=True, nullable=False)
     invite_token: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
-    status: Mapped[str] = mapped_column(String(24), default="pending", nullable=False)  # pending | linked | revoked
+    status: Mapped[str] = mapped_column(String(24), default="pending", nullable=False)  # pending | linked | former | revoked
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     linked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

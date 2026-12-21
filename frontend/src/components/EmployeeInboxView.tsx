@@ -27,7 +27,10 @@ interface LinkedEmployer {
   org_name: string;
   org_verified: boolean;
   employee_ref: string;
+  status: 'linked' | 'former';
+  is_active: boolean;
   linked_at: string | null;
+  ended_at: string | null;
 }
 
 export function EmployeeInboxView({ user, onRefreshUser }: Props) {
@@ -76,13 +79,19 @@ export function EmployeeInboxView({ user, onRefreshUser }: Props) {
     setError('');
     setMsg('');
     try {
-      const res = await api<{ organization_name: string }>('/api/v1/invites/claim', {
+      const res = await api<{ organization_name: string; replaced_employers?: string[] }>('/api/v1/invites/claim', {
         method: 'POST',
         body: JSON.stringify({ code_or_token: inviteCode.trim() }),
       });
       setInviteCode('');
-      setMsg(`Votre compte est maintenant relié à ${res.organization_name}.`);
-      await load();
+      if (res.replaced_employers && res.replaced_employers.length > 0) {
+        setMsg(
+          `Votre employeur actif est maintenant ${res.organization_name} (en remplacement de ${res.replaced_employers.join(', ')}). Vos anciens documents restent conservés.`,
+        );
+      } else {
+        setMsg(`Votre compte est maintenant relié à ${res.organization_name}.`);
+      }
+      await Promise.all([load(), onRefreshUser()]);
     } catch (e2) {
       setError(e2 instanceof Error ? e2.message : 'Code d’invitation invalide');
     }
@@ -162,26 +171,45 @@ export function EmployeeInboxView({ user, onRefreshUser }: Props) {
 
         {employers.length > 0 && (
           <div className="pt-2 border-t border-slate-100 space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Organismes liés</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Employeur actif & historique</p>
             {employers.map((emp) => (
-              <div key={emp.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 text-xs">
+              <div
+                key={emp.id}
+                className={`flex items-center justify-between gap-3 p-3 rounded-xl text-xs ${
+                  emp.is_active ? 'bg-emerald-50/60 border border-emerald-200' : 'bg-slate-50'
+                }`}
+              >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Building2 className="w-4 h-4 text-teal-700 shrink-0" />
+                  <Building2 className={`w-4 h-4 shrink-0 ${emp.is_active ? 'text-emerald-700' : 'text-slate-400'}`} />
                   <div className="min-w-0">
-                    <p className="font-semibold text-slate-900 truncate">
-                      {emp.org_name}
-                      {emp.org_verified && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">Vérifiée</span>}
+                    <p className="font-semibold text-slate-900 truncate flex flex-wrap items-center gap-1.5">
+                      <span>{emp.org_name}</span>
+                      {emp.is_active ? (
+                        <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">Actif</span>
+                      ) : (
+                        <span className="px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-medium">Ancien employeur</span>
+                      )}
+                      {emp.org_verified && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px]">Vérifiée</span>
+                      )}
                     </p>
-                    <p className="text-slate-500">Relié le {formatDate(emp.linked_at)}{emp.employee_ref ? ` · Réf. ${emp.employee_ref}` : ''}</p>
+                    <p className="text-slate-500 mt-0.5">
+                      {emp.is_active
+                        ? `Relié le ${formatDate(emp.linked_at)}`
+                        : `Du ${formatDate(emp.linked_at)} au ${formatDate(emp.ended_at)}`}
+                      {emp.employee_ref ? ` · Réf. ${emp.employee_ref}` : ''}
+                    </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleUnlink(emp.id)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-red-600 hover:bg-red-50 font-medium"
-                >
-                  <Unlink className="w-3.5 h-3.5" /> Délier
-                </button>
+                {emp.is_active && (
+                  <button
+                    type="button"
+                    onClick={() => handleUnlink(emp.id)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-red-600 hover:bg-red-50 font-medium"
+                  >
+                    <Unlink className="w-3.5 h-3.5" /> Délier
+                  </button>
+                )}
               </div>
             ))}
           </div>

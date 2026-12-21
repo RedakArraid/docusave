@@ -136,6 +136,64 @@ async def _find_active_invite(db: AsyncSession, raw_value: str) -> tuple[OrgEmpl
     return inv, org
 
 
+async def _link_user_to_org_invite(
+    db: AsyncSession,
+    inv: OrgEmployee,
+    org: Organization,
+    user: User,
+    ip_address: str,
+) -> list[str]:
+    """Switch user's active employer to org, archiving previous active links as 'former'."""
+    now_ts = utcnow()
+    prev_rows = (
+        await db.execute(
+            select(OrgEmployee, Organization.name)
+            .join(Organization, Organization.id == OrgEmployee.org_id)
+            .where(
+                OrgEmployee.user_id == user.id,
+                OrgEmployee.status == "linked",
+                OrgEmployee.id != inv.id,
+            )
+        )
+    ).all()
+
+    replaced_names: list[str] = []
+    for prev_inv, prev_name in prev_rows:
+        if prev_inv.org_id == org.id:
+            prev_inv.status = "revoked"
+            prev_inv.ended_at = now_ts
+        else:
+            prev_inv.status = "former"
+            prev_inv.ended_at = now_ts
+            if prev_name not in replaced_names:
+                replaced_names.append(prev_name)
+
+    # Rotate reception code on employer switch so former employer cannot push with a cached code
+    if replaced_names:
+        user.reception_code = generate_opaque_token(16)
+
+    inv.user_id = user.id
+    inv.status = "linked"
+    inv.linked_at = now_ts
+    inv.ended_at = None
+
+    await record_audit(
+        db,
+        user_id=user.id,
+        actor_email=user.email,
+        action="org.employee_linked",
+        resource_type="org_employee",
+        resource_id=str(inv.id),
+        ip_address=ip_address,
+        metadata={
+            "org_id": str(org.id),
+            "org_name": org.name,
+            "replaced_orgs": replaced_names,
+        },
+    )
+    return replaced_names
+
+
 @router.get("")
 async def list_orgs(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     _require_hr_account(user)
@@ -222,6 +280,7 @@ async def list_org_employees(
             "invite_url_path": f"/invite/{inv.invite_token}",
             "status": inv.status,
             "linked_at": inv.linked_at.isoformat() if inv.linked_at else None,
+            "ended_at": inv.ended_at.isoformat() if inv.ended_at else None,
             "expires_at": inv.expires_at.isoformat(),
             "created_at": inv.created_at.isoformat(),
         }
@@ -606,23 +665,15 @@ async def accept_invite_new_account(
         db.add(Folder(user_id=user.id, name=cat, is_system=True))
     db.add(Subscription(user_id=user.id, market_code=org.market_code, plan_name="Gratuit"))
 
-    inv.user_id = user.id
-    inv.status = "linked"
-    inv.linked_at = utcnow()
-
+    replaced = await _link_user_to_org_invite(db, inv, org, user, client_ip(req))
     tokens = await _issue_session_tokens(db, user, req, response, "web")
-    await record_audit(
-        db,
-        user_id=user.id,
-        actor_email=user.email,
-        action="org.employee_linked",
-        resource_type="org_employee",
-        resource_id=str(inv.id),
-        ip_address=client_ip(req),
-        metadata={"org_id": str(org.id), "org_name": org.name},
-    )
     await db.commit()
-    return {**tokens, "user": await _build_user_payload(db, user), "organization_name": org.name}
+    return {
+        **tokens,
+        "user": await _build_user_payload(db, user),
+        "organization_name": org.name,
+        "replaced_employers": replaced,
+    }
 
 
 @invites_router.post("/invites/accept-login")
@@ -639,23 +690,15 @@ async def accept_invite_existing_login(
         raise HTTPException(status_code=403, detail="Identifiants incorrects")
 
     await _verify_second_factor(db, user, body.otp)
-    inv.user_id = user.id
-    inv.status = "linked"
-    inv.linked_at = utcnow()
-
+    replaced = await _link_user_to_org_invite(db, inv, org, user, client_ip(req))
     tokens = await _issue_session_tokens(db, user, req, response, "web")
-    await record_audit(
-        db,
-        user_id=user.id,
-        actor_email=user.email,
-        action="org.employee_linked",
-        resource_type="org_employee",
-        resource_id=str(inv.id),
-        ip_address=client_ip(req),
-        metadata={"org_id": str(org.id), "org_name": org.name},
-    )
     await db.commit()
-    return {**tokens, "user": await _build_user_payload(db, user), "organization_name": org.name}
+    return {
+        **tokens,
+        "user": await _build_user_payload(db, user),
+        "organization_name": org.name,
+        "replaced_employers": replaced,
+    }
 
 
 @invites_router.post("/invites/claim")
@@ -666,21 +709,14 @@ async def claim_invite_authenticated(
     db: AsyncSession = Depends(get_db),
 ):
     inv, org = await _find_active_invite(db, body.code_or_token)
-    inv.user_id = user.id
-    inv.status = "linked"
-    inv.linked_at = utcnow()
-    await record_audit(
-        db,
-        user_id=user.id,
-        actor_email=user.email,
-        action="org.employee_linked",
-        resource_type="org_employee",
-        resource_id=str(inv.id),
-        ip_address=client_ip(req),
-        metadata={"org_id": str(org.id), "org_name": org.name},
-    )
+    replaced = await _link_user_to_org_invite(db, inv, org, user, client_ip(req))
     await db.commit()
-    return {"ok": True, "organization_name": org.name, "org_id": str(org.id)}
+    return {
+        "ok": True,
+        "organization_name": org.name,
+        "org_id": str(org.id),
+        "replaced_employers": replaced,
+    }
 
 
 @invites_router.get("/me/employers")
@@ -689,8 +725,8 @@ async def list_my_employers(user: User = Depends(get_current_user), db: AsyncSes
         await db.execute(
             select(OrgEmployee, Organization)
             .join(Organization, Organization.id == OrgEmployee.org_id)
-            .where(OrgEmployee.user_id == user.id, OrgEmployee.status == "linked")
-            .order_by(OrgEmployee.linked_at.desc())
+            .where(OrgEmployee.user_id == user.id, OrgEmployee.status.in_(["linked", "former"]))
+            .order_by((OrgEmployee.status == "linked").desc(), OrgEmployee.linked_at.desc())
         )
     ).all()
     return [
@@ -700,7 +736,10 @@ async def list_my_employers(user: User = Depends(get_current_user), db: AsyncSes
             "org_name": org.name,
             "org_verified": org.verified,
             "employee_ref": inv.employee_ref,
+            "status": inv.status,
+            "is_active": inv.status == "linked",
             "linked_at": inv.linked_at.isoformat() if inv.linked_at else None,
+            "ended_at": inv.ended_at.isoformat() if inv.ended_at else None,
         }
         for inv, org in rows
     ]

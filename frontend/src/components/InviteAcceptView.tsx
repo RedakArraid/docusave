@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ShieldCheck, Building2, CheckCircle2, Link2 } from 'lucide-react';
+import { ShieldCheck, Building2, CheckCircle2, Link2, ArrowRightLeft } from 'lucide-react';
 import { api } from '../lib/api';
 import type { UserProfile } from '../lib/types';
 
@@ -15,6 +15,12 @@ interface InvitePreview {
   expires_at: string;
 }
 
+interface EmployerLink {
+  id: string;
+  org_name: string;
+  is_active: boolean;
+}
+
 interface Props {
   token: string;
   onCompleted: () => void;
@@ -23,6 +29,7 @@ interface Props {
 export function InviteAcceptView({ token, onCompleted }: Props) {
   const [invite, setInvite] = useState<InvitePreview | null>(null);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [activeEmployer, setActiveEmployer] = useState<EmployerLink | null>(null);
   const [mode, setMode] = useState<'new' | 'login'>('new');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -42,7 +49,15 @@ export function InviteAcceptView({ token, onCompleted }: Props) {
       .catch((err) => setError(err instanceof Error ? err.message : 'Invitation invalide'));
 
     api<UserProfile>('/api/v1/auth/me', {}, false)
-      .then(setCurrentUser)
+      .then(async (u) => {
+        setCurrentUser(u);
+        try {
+          const list = await api<EmployerLink[]>('/api/v1/me/employers');
+          setActiveEmployer(list.find((e) => e.is_active) || null);
+        } catch {
+          setActiveEmployer(null);
+        }
+      })
       .catch(() => setCurrentUser(null));
   }, [token]);
 
@@ -89,6 +104,10 @@ export function InviteAcceptView({ token, onCompleted }: Props) {
     }
   }
 
+  const switchingEmployer = Boolean(
+    invite && activeEmployer && activeEmployer.org_name !== invite.org_name,
+  );
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 space-y-6">
@@ -124,6 +143,17 @@ export function InviteAcceptView({ token, onCompleted }: Props) {
               </div>
             </div>
 
+            {switchingEmployer && activeEmployer && (
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
+                <ArrowRightLeft className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <p>
+                  <strong>Changement d’employeur :</strong> <strong>{activeEmployer.org_name}</strong> sera remplacé par{' '}
+                  <strong>{invite.org_name}</strong> pour vos prochaines réceptions de documents.
+                  Vos anciens documents restent intégralement conservés dans votre coffre.
+                </p>
+              </div>
+            )}
+
             {currentUser ? (
               <div className="space-y-4">
                 <p className="text-xs text-slate-600">
@@ -137,7 +167,11 @@ export function InviteAcceptView({ token, onCompleted }: Props) {
                   className="w-full py-2.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <Link2 className="w-4 h-4" />
-                  {busy ? 'Liaison en cours…' : `Accepter et relier à ${invite.org_name}`}
+                  {busy
+                    ? 'Liaison en cours…'
+                    : switchingEmployer
+                      ? `Remplacer par ${invite.org_name}`
+                      : `Accepter et relier à ${invite.org_name}`}
                 </button>
               </div>
             ) : (
@@ -162,6 +196,13 @@ export function InviteAcceptView({ token, onCompleted }: Props) {
                     J’ai déjà un compte
                   </button>
                 </div>
+
+                {mode === 'login' && (
+                  <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                    Si vous avez déjà un employeur actif, il sera automatiquement remplacé par{' '}
+                    <strong>{invite.org_name}</strong> pour vos futures réceptions. Tous vos anciens documents restent conservés.
+                  </p>
+                )}
 
                 <form onSubmit={handleSubmit} className="space-y-3">
                   {mode === 'new' && (

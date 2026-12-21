@@ -54,8 +54,9 @@ interface OrgEmployeeItem {
   linked_email: string | null;
   invite_code: string;
   invite_url_path: string;
-  status: 'pending' | 'linked' | 'revoked';
+  status: 'pending' | 'linked' | 'former' | 'revoked';
   linked_at: string | null;
+  ended_at: string | null;
   expires_at: string;
   created_at: string;
 }
@@ -381,7 +382,7 @@ export function HrOrgView({ onRefreshUser }: { onRefreshUser: () => void }) {
             <Link2 className="w-3.5 h-3.5 text-indigo-600" /> Salariés liés
           </p>
           <p className="text-2xl font-bold text-slate-900 mt-1">{linkedEmployees.length}</p>
-          <p className="text-[11px] text-slate-400 mt-0.5">{employees.length - linkedEmployees.length} en attente</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{employees.filter((e) => e.status === 'pending').length} en attente</p>
         </div>
         <div className="bg-white rounded-xl border border-slate-200 p-4">
           <p className="text-[11px] font-medium text-slate-500 flex items-center gap-1.5">
@@ -500,6 +501,10 @@ export function HrOrgView({ onRefreshUser }: { onRefreshUser: () => void }) {
                       {emp.status === 'linked' ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
                           <CheckCircle2 className="w-3 h-3" /> Lié ({formatDate(emp.linked_at)})
+                        </span>
+                      ) : emp.status === 'former' ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium">
+                          Ancien salarié ({formatDate(emp.ended_at)})
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
