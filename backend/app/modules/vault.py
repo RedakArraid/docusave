@@ -497,12 +497,13 @@ async def patch_document(
         doc.due_date = body.due_date
     if body.favorite is not None:
         doc.favorite = body.favorite
-    if body.folder_id is not None:
-        folder = (
-            await db.execute(select(Folder).where(Folder.id == body.folder_id, Folder.user_id == user.id))
-        ).scalar_one_or_none()
-        if not folder:
-            raise HTTPException(status_code=404, detail="Dossier introuvable")
+    if "folder_id" in body.model_fields_set:
+        if body.folder_id is not None:
+            folder = (
+                await db.execute(select(Folder).where(Folder.id == body.folder_id, Folder.user_id == user.id))
+            ).scalar_one_or_none()
+            if not folder:
+                raise HTTPException(status_code=404, detail="Dossier introuvable")
         doc.folder_id = body.folder_id
     await db.commit()
     await db.refresh(doc)

@@ -23,7 +23,7 @@ import { PublicShareView } from './components/PublicShareView';
 type Tab = 'vault' | 'sharing' | 'hr' | 'collectors' | 'billing' | 'account';
 
 const NAV: { id: Tab; label: string; icon: typeof FolderLock }[] = [
-  { id: 'vault', label: 'Mon coffre', icon: FolderLock },
+  { id: 'vault', label: 'Mes documents', icon: FolderLock },
   { id: 'sharing', label: 'Partages', icon: Share2 },
   { id: 'hr', label: 'Espace RH', icon: Building2 },
   { id: 'collectors', label: 'Collecte API', icon: Webhook },
