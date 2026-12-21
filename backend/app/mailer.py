@@ -1,0 +1,72 @@
+from __future__ import annotations
+
+import logging
+from email.message import EmailMessage
+
+import aiosmtplib
+
+from app.config import get_settings
+
+logger = logging.getLogger("docusave.mailer")
+
+
+async def send_email(to_email: str, subject: str, html_body: str, text_body: str) -> bool:
+    s = get_settings()
+    if not s.smtp_host:
+        logger.warning("SMTP_HOST not configured; skipping email to %s", to_email)
+        return False
+    msg = EmailMessage()
+    msg["From"] = s.smtp_from
+    msg["To"] = to_email
+    msg["Subject"] = subject
+    msg.set_content(text_body)
+    msg.add_alternative(html_body, subtype="html")
+    try:
+        kwargs = dict(hostname=s.smtp_host, port=s.smtp_port, start_tls=s.smtp_tls, timeout=15)
+        if s.smtp_user and s.smtp_password:
+            kwargs["username"] = s.smtp_user
+            kwargs["password"] = s.smtp_password
+        await aiosmtplib.send(msg, **kwargs)
+        return True
+    except Exception as exc:
+        logger.error("Failed to send email to %s: %s", to_email, exc)
+        return False
+
+
+async def send_verification_email(to_email: str, token: str) -> bool:
+    url = f"{get_settings().public_url.rstrip('/')}/?verify={token}"
+    subject = "Vérifiez votre adresse e-mail — Docusave"
+    text = (
+        f"Bonjour,\n\n"
+        f"Confirmez votre adresse e-mail sur Docusave avec ce jeton ou ce lien :\n"
+        f"{url}\n\n"
+        f"Jeton : {token}\n\n"
+        f"Si vous n'êtes pas à l'origine de cette demande, ignorez ce message."
+    )
+    html = (
+        f"<div style='font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px'>"
+        f"<h2 style='color:#0f172a'>Bienvenue sur Docusave</h2>"
+        f"<p style='color:#334155'>Confirmez votre adresse e-mail pour activer toutes les fonctions de votre coffre-fort.</p>"
+        f"<p style='margin:24px 0'><a href='{url}' style='background:#0f766e;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600'>Confirmer mon e-mail</a></p>"
+        f"<p style='color:#64748b;font-size:13px'>Jeton de vérification : <code>{token}</code></p>"
+        f"</div>"
+    )
+    return await send_email(to_email, subject, html, text)
+
+
+async def send_delivery_notification(to_email: str, doc_name: str, org_name: str) -> bool:
+    url = get_settings().public_url.rstrip("/")
+    subject = f"Nouveau document reçu de {org_name} — Docusave"
+    text = (
+        f"Bonjour,\n\n"
+        f"Un nouveau document « {doc_name} » a été déposé dans votre coffre-fort Docusave par {org_name}.\n"
+        f"Consultez-le sur : {url}\n"
+    )
+    html = (
+        f"<div style='font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px'>"
+        f"<h2 style='color:#0f172a'>Nouveau document reçu</h2>"
+        f"<p style='color:#334155'><strong>{org_name}</strong> a déposé <strong>{doc_name}</strong> dans votre coffre-fort chiffré.</p>"
+        f"<p style='margin:24px 0'><a href='{url}' style='background:#0f766e;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600'>Ouvrir mon coffre</a></p>"
+        f"</div>"
+    )
+    return await send_email(to_email, subject, html, text)

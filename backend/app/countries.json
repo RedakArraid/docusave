@@ -1,0 +1,57 @@
+{
+  "CI": {
+    "code": "CI",
+    "label": "Côte d’Ivoire",
+    "locale": "fr-CI",
+    "timezone": "Africa/Abidjan",
+    "prefix": "+225",
+    "mobile": "0[157][0-9]{8}",
+    "currency": "XOF",
+    "categories": ["Paie", "Contrats", "Administratif", "Factures", "Scolarité", "Assurances", "Cotisations", "Personnel", "Autres"],
+    "wallets": ["Wave", "Orange Money", "MTN MoMo", "Moov Money"],
+    "sms": "twilio",
+    "checkout": "cinetpay",
+    "plans": {
+      "Gratuit": { "price": 0, "quota_mb": 500, "description": "Coffre personnel essentiel" },
+      "Plus": { "price": 500, "quota_mb": 10240, "description": "10 Go chiffrés + partage PIN" },
+      "Premium": { "price": 1500, "quota_mb": 51200, "description": "50 Go + OCR illimité + exports ZIP" },
+      "Famille": { "price": 2500, "quota_mb": 102400, "description": "100 Go + délégation familiale" }
+    }
+  },
+  "SN": {
+    "code": "SN",
+    "label": "Sénégal",
+    "locale": "fr-SN",
+    "timezone": "Africa/Dakar",
+    "prefix": "+221",
+    "mobile": "7[0-9]{8}",
+    "currency": "XOF",
+    "categories": ["Paie", "Contrats", "Administratif", "Factures", "Scolarité", "Assurances", "Cotisations", "Personnel", "Autres"],
+    "wallets": ["Wave", "Orange Money", "Free Money"],
+    "sms": "twilio",
+    "checkout": "cinetpay",
+    "plans": {
+      "Gratuit": { "price": 0, "quota_mb": 500, "description": "Coffre personnel essentiel" },
+      "Plus": { "price": 500, "quota_mb": 10240, "description": "10 Go chiffrés + partage PIN" },
+      "Premium": { "price": 1500, "quota_mb": 51200, "description": "50 Go + OCR illimité + exports ZIP" }
+    }
+  },
+  "FR": {
+    "code": "FR",
+    "label": "France / Europe",
+    "locale": "fr-FR",
+    "timezone": "Europe/Paris",
+    "prefix": "+33",
+    "mobile": "[67][0-9]{8}",
+    "currency": "EUR",
+    "categories": ["Paie", "Contrats", "Administratif", "Impôts", "Santé", "Banque", "Personnel", "Autres"],
+    "wallets": ["Carte bancaire", "SEPA"],
+    "sms": null,
+    "checkout": null,
+    "plans": {
+      "Gratuit": { "price": 0, "quota_mb": 500, "description": "Coffre personnel essentiel" },
+      "Plus": { "price": 3, "quota_mb": 10240, "description": "10 Go chiffrés + partage PIN" },
+      "Pro": { "price": 8, "quota_mb": 102400, "description": "100 Go + portail RH + audit signé" }
+    }
+  }
+}
