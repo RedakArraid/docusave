@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'client.dart';
 import 'offline.dart';
+import 'package:pdf/widgets.dart' as pdf;
 import 'package:cunning_document_scanner/cunning_document_scanner.dart';
 
 void main() => runApp(const Docusave());
@@ -110,15 +111,25 @@ class _VaultState extends State<Vault> {
   }
 
   Future<void> scan()async{
-    final result=await CunningDocumentScanner.scanDocuments(noOfPages:5,asPdf:true);
-    final path=result?.pdf;
-    if(path==null)return;
-    final file=File(path);
+    final result=await CunningDocumentScanner.scanDocuments(noOfPages:5);
+    if(result==null||result.images.isEmpty)return;
+    final document=pdf.Document();
+    final files=result.images.map((path)=>File(path)).toList();
     try{
-      if(await file.length()>maxBytes)throw const Problem('PDF trop volumineux. Scannez moins de pages.');
-      if((result?.discardedPages??0)>0)throw const Problem('Trop de pages. Recommencez avec cinq pages au maximum.');
-      pending=ImportItem('Scan ${DateTime.now().millisecondsSinceEpoch}',category,await file.readAsBytes());
-    }finally{if(await file.exists())await file.delete();}
+      if(result.discardedPages>0||files.length>5)throw const Problem('Cinq pages maximum par PDF.');
+      var total=0;
+      for(final file in files){
+        total+=await file.length();
+        if(total>maxBytes)throw const Problem('Images trop volumineuses. Scannez moins de pages.');
+        final image=pdf.MemoryImage(await file.readAsBytes());
+        document.addPage(pdf.Page(build:(_)=>pdf.Center(child:pdf.Image(image,fit:pdf.BoxFit.contain))));
+      }
+      pending=ImportItem('Scan ${DateTime.now().millisecondsSinceEpoch}',category,await document.save());
+    }finally{
+      for(final file in files){
+        if(await file.exists())await file.delete();
+      }
+    }
     await send();
   }
 
