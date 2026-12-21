@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ShieldCheck, Lock, Globe } from 'lucide-react';
+import { ShieldCheck, Lock, Globe, User, Building2 } from 'lucide-react';
 import { api } from '../lib/api';
 import type { UserProfile } from '../lib/types';
 
@@ -9,6 +9,8 @@ interface Props {
 
 export function AuthView({ onAuthenticated }: Props) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [accountType, setAccountType] = useState<'employee' | 'hr'>('employee');
+  const [organizationName, setOrganizationName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -27,7 +29,15 @@ export function AuthView({ onAuthenticated }: Props) {
       const payload =
         mode === 'login'
           ? { email, password, otp, client_kind: 'web' }
-          : { email, password, full_name: fullName, market_code: marketCode, client_kind: 'web' };
+          : {
+              email,
+              password,
+              full_name: fullName,
+              market_code: marketCode,
+              account_type: accountType,
+              organization_name: accountType === 'hr' ? organizationName.trim() : '',
+              client_kind: 'web',
+            };
       const res = await api<{ user: UserProfile }>(endpoint, {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -58,8 +68,8 @@ export function AuthView({ onAuthenticated }: Props) {
               Votre coffre-fort documentaire personnel et RH, chiffré dès l’origine.
             </h1>
             <p className="text-slate-300 text-sm leading-relaxed">
-              Stockage objet S3 avec chiffrement d’enveloppe AES-256-GCM, OCR asynchrone en français,
-              journal d’audit chaîné cryptographiquement et déploiement multi-pays.
+              Deux expériences dédiées : un espace <strong>Salarié</strong> pour recevoir, classer et conserver
+              vos justificatifs, et un <strong>Portail RH</strong> pour distribuer vos bulletins en masse.
             </p>
           </div>
           <div className="mt-8 space-y-3 text-xs text-slate-300">
@@ -99,6 +109,62 @@ export function AuthView({ onAuthenticated }: Props) {
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Type de compte</label>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setAccountType('employee')}
+                      className={`p-3 rounded-xl border text-left transition ${
+                        accountType === 'employee'
+                          ? 'border-teal-600 bg-teal-50/70 ring-1 ring-teal-600'
+                          : 'border-slate-200 hover:border-slate-300 bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 font-semibold text-xs text-slate-900">
+                        <User className={`w-4 h-4 ${accountType === 'employee' ? 'text-teal-700' : 'text-slate-400'}`} />
+                        <span>Salarié / Particulier</span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                        Coffre personnel & réception de bulletins
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setAccountType('hr')}
+                      className={`p-3 rounded-xl border text-left transition ${
+                        accountType === 'hr'
+                          ? 'border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600'
+                          : 'border-slate-200 hover:border-slate-300 bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 font-semibold text-xs text-slate-900">
+                        <Building2 className={`w-4 h-4 ${accountType === 'hr' ? 'text-indigo-700' : 'text-slate-400'}`} />
+                        <span>Entreprise / RH</span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                        Portail employeur & distribution de paie
+                      </p>
+                    </button>
+                  </div>
+                </div>
+
+                {accountType === 'hr' && (
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">Nom de l’entreprise</label>
+                    <input
+                      type="text"
+                      required
+                      minLength={2}
+                      value={organizationName}
+                      onChange={(e) => setOrganizationName(e.target.value)}
+                      placeholder="Ex. Abidjan Tech SA"
+                      className="w-full px-3 py-2 rounded-lg border border-indigo-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                    />
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">Nom complet</label>
                   <input
@@ -173,9 +239,19 @@ export function AuthView({ onAuthenticated }: Props) {
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition disabled:opacity-50"
+              className={`w-full py-2.5 rounded-lg text-white text-sm font-semibold transition disabled:opacity-50 ${
+                mode === 'register' && accountType === 'hr'
+                  ? 'bg-indigo-700 hover:bg-indigo-800'
+                  : 'bg-teal-700 hover:bg-teal-800'
+              }`}
             >
-              {busy ? 'Traitement…' : mode === 'login' ? 'Se connecter' : 'Ouvrir mon coffre'}
+              {busy
+                ? 'Traitement…'
+                : mode === 'login'
+                  ? 'Se connecter'
+                  : accountType === 'hr'
+                    ? 'Ouvrir mon Portail RH'
+                    : 'Ouvrir mon coffre salarié'}
             </button>
           </form>
         </div>

@@ -4,14 +4,14 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit_log import record_audit
 from app.db import get_db
 from app.deps import get_current_user
 from app.markets import get_market
-from app.models import Organization, OrgMember, OutboxEvent, PayrollBatch, PayrollItem, User
+from app.models import Delivery, Organization, OrgMember, OutboxEvent, PayrollBatch, PayrollItem, User
 from app.redis_client import enqueue_job
 
 router = APIRouter(prefix="/api/v1/orgs", tags=["hr_payroll"])
@@ -39,7 +39,13 @@ class PayrollBatchCreateRequest(BaseModel):
     items: list[PayrollItemInput] = Field(min_length=1, max_length=500)
 
 
+def _require_hr_account(user: User) -> None:
+    if user.account_type != "hr":
+        raise HTTPException(status_code=403, detail="Accès réservé aux comptes RH / Entreprise")
+
+
 async def _require_org_role(db: AsyncSession, org_id: uuid.UUID, user: User, roles: set[str]) -> tuple[Organization, OrgMember]:
+    _require_hr_account(user)
     row = (
         await db.execute(
             select(Organization, OrgMember)
@@ -57,6 +63,7 @@ async def _require_org_role(db: AsyncSession, org_id: uuid.UUID, user: User, rol
 
 @router.get("")
 async def list_orgs(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    _require_hr_account(user)
     rows = (
         await db.execute(
             select(Organization, OrgMember.role)
@@ -81,6 +88,7 @@ async def list_orgs(user: User = Depends(get_current_user), db: AsyncSession = D
 
 @router.post("", status_code=201)
 async def create_org(body: OrgCreateRequest, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    _require_hr_account(user)
     try:
         get_market(body.market_code)
     except ValueError as exc:
@@ -153,6 +161,70 @@ async def add_member(org_id: uuid.UUID, body: MemberAddRequest, user: User = Dep
     )
     await db.commit()
     return {"ok": True, "email": target.email, "role": body.role}
+
+
+@router.delete("/{org_id}/members/{member_id}")
+async def remove_member(
+    org_id: uuid.UUID,
+    member_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    await _require_org_role(db, org_id, user, {"owner"})
+    member = (
+        await db.execute(select(OrgMember).where(OrgMember.id == member_id, OrgMember.org_id == org_id))
+    ).scalar_one_or_none()
+    if not member:
+        raise HTTPException(status_code=404, detail="Membre introuvable")
+    if member.role == "owner":
+        owner_count = (
+            await db.execute(
+                select(func.count(OrgMember.id)).where(OrgMember.org_id == org_id, OrgMember.role == "owner")
+            )
+        ).scalar_one()
+        if int(owner_count) <= 1:
+            raise HTTPException(status_code=400, detail="Impossible de retirer le seul propriétaire de l'organisation")
+    await db.delete(member)
+    await record_audit(
+        db,
+        user_id=user.id,
+        actor_email=user.email,
+        action="org.member_removed",
+        resource_type="organization",
+        resource_id=str(org_id),
+        metadata={"member_id": str(member_id)},
+    )
+    await db.commit()
+    return {"ok": True}
+
+
+@router.get("/{org_id}/deliveries")
+async def list_org_deliveries(
+    org_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    await _require_org_role(db, org_id, user, {"owner", "hr", "auditor"})
+    rows = (
+        await db.execute(
+            select(Delivery, User.email)
+            .outerjoin(User, User.id == Delivery.recipient_user_id)
+            .where(Delivery.sender_org_id == org_id)
+            .order_by(Delivery.created_at.desc())
+            .limit(100)
+        )
+    ).all()
+    return [
+        {
+            "id": str(d.id),
+            "document_name": d.document_name,
+            "recipient_email": email or "Compte supprimé",
+            "sha256": d.sha256,
+            "created_at": d.created_at.isoformat(),
+            "acknowledged_at": d.acknowledged_at.isoformat() if d.acknowledged_at else None,
+        }
+        for d, email in rows
+    ]
 
 
 @router.post("/{org_id}/payroll", status_code=202)

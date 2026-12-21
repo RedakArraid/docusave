@@ -36,6 +36,8 @@ export interface UserProfile {
   reception_code: string;
   email_verified: boolean;
   totp_enabled: boolean;
+  account_type: 'employee' | 'hr';
+  pending_acks: number;
   is_admin: boolean;
   plan: string;
   plan_expires_at: string | null;

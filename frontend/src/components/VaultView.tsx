@@ -16,6 +16,10 @@ import {
   RefreshCw,
   ArrowLeft,
   ChevronRight,
+  Copy,
+  Check,
+  Building2,
+  Inbox,
 } from 'lucide-react';
 import { api, formatBytes, formatDate, uploadFileResumable } from '../lib/api';
 import type { DocumentItem, ExportJobItem, FolderItem, Paginated, UserProfile } from '../lib/types';
@@ -44,6 +48,7 @@ export function VaultView({ user, onRefreshUser }: Props) {
   const [showFolderForm, setShowFolderForm] = useState(false);
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [uploadPct, setUploadPct] = useState<number | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [previewDoc, setPreviewDoc] = useState<{ doc: DocumentItem; url: string } | null>(null);
@@ -339,6 +344,53 @@ export function VaultView({ user, onRefreshUser }: Props) {
 
       {/* Main Content */}
       <div className="space-y-4">
+        {/* Account-type context banner */}
+        {user.account_type === 'hr' ? (
+          <div className="bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3 flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-indigo-100 text-indigo-700 shrink-0">
+              <Building2 className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-indigo-950">Documents sources RH</p>
+              <p className="text-[11px] text-indigo-800">
+                Importez et organisez ici vos bulletins PDF et attestations avant de les distribuer depuis le Portail RH.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-teal-50/80 border border-teal-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-teal-950">Espace Salarié · Mon code de réception</p>
+              <p className="text-[11px] text-teal-800 mt-0.5">
+                Communiquez ce code à votre employeur RH pour recevoir vos bulletins directement dans votre coffre :
+                <code className="ml-1.5 px-1.5 py-0.5 rounded bg-white border border-teal-200 font-mono text-[11px] text-slate-900">
+                  {user.reception_code}
+                </code>
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {user.pending_acks > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-semibold">
+                  <Inbox className="w-3.5 h-3.5" />
+                  {user.pending_acks} bulletin{user.pending_acks > 1 ? 's' : ''} reçu{user.pending_acks > 1 ? 's' : ''} à confirmer
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(user.reception_code);
+                  setCopiedCode(true);
+                  setTimeout(() => setCopiedCode(false), 2000);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-teal-300 hover:bg-teal-100 text-teal-900 text-xs font-medium transition"
+              >
+                {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedCode ? 'Copié' : 'Copier'}
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[200px]">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />

@@ -27,6 +27,7 @@ from app.mailer import send_verification_email
 from app.markets import get_market, quota_bytes_for_plan, validate_phone
 from app.models import (
     BackupCode,
+    Delivery,
     Document,
     EmailToken,
     Folder,
@@ -48,6 +49,8 @@ class RegisterRequest(BaseModel):
     full_name: str = Field(default="", max_length=120)
     phone: str | None = None
     market_code: str = Field(default="CI", max_length=2)
+    account_type: str = Field(default="employee", pattern="^(employee|hr)$")
+    organization_name: str = Field(default="", max_length=140)
     client_kind: str = Field(default="web", pattern="^(web|mobile)$")
 
 
@@ -212,6 +215,15 @@ async def _build_user_payload(db: AsyncSession, user: User) -> dict:
         )
     ).all()
 
+    pending_acks = (
+        await db.execute(
+            select(func.count(Delivery.id)).where(
+                Delivery.recipient_user_id == user.id,
+                Delivery.acknowledged_at.is_(None),
+            )
+        )
+    ).scalar_one()
+
     return {
         "id": str(user.id),
         "email": user.email,
@@ -222,6 +234,8 @@ async def _build_user_payload(db: AsyncSession, user: User) -> dict:
         "reception_code": user.reception_code,
         "email_verified": user.email_verified,
         "totp_enabled": user.totp_enabled,
+        "account_type": user.account_type,
+        "pending_acks": int(pending_acks),
         "is_admin": user.is_admin,
         "plan": active_plan,
         "plan_expires_at": plan_expires,
@@ -271,10 +285,20 @@ async def register(
         full_name=body.full_name.strip(),
         phone=phone_norm,
         market_code=market_code,
+        account_type=body.account_type,
         reception_code=generate_opaque_token(16),
     )
     db.add(user)
     await db.flush()
+
+    if body.account_type == "hr" and body.organization_name.strip():
+        org = Organization(
+            name=body.organization_name.strip(),
+            market_code=market_code,
+        )
+        db.add(org)
+        await db.flush()
+        db.add(OrgMember(org_id=org.id, user_id=user.id, role="owner"))
 
     for cat in market["categories"]:
         db.add(Folder(user_id=user.id, name=cat, is_system=True))
@@ -290,7 +314,7 @@ async def register(
         resource_type="user",
         resource_id=str(user.id),
         ip_address=ip,
-        metadata={"market": market_code},
+        metadata={"market": market_code, "account_type": body.account_type},
     )
     await db.commit()
     return {**tokens, "user": await _build_user_payload(db, user)}

@@ -41,6 +41,7 @@ class User(Base):
     totp_secret_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
     totp_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     totp_last_step: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    account_type: Mapped[str] = mapped_column(String(20), default="employee", nullable=False)
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
