@@ -9,6 +9,10 @@ from urllib.parse import quote
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
+# Les tests ne doivent jamais utiliser les connecteurs réels de la machine.
+for key in ("S3_BUCKET","ARCHIVE_BUCKET","DROPBOX_SIGN_KEY","SIGN_LIVE","STRIPE_SECRET_KEY","SMTP_HOST","EMPLOYERS","DOCUSAVE_HTTPS","QUOTA_MB","RETENTION_DAYS","OCR_LANG"):
+    os.environ.pop(key,None)
+
 tmp = tempfile.TemporaryDirectory(dir=".")
 os.environ["DOCUSAVE_DATA"] = tmp.name
 from app import app, database, now

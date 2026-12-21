@@ -1,5 +1,10 @@
 *
 !requirements.txt
 !app.py
+!audit.py
+!security.py
+!commercial.py
+!core.py
+!providers.py
 !static
 !static/**

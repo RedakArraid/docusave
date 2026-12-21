@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const paths={
+ employer:'M3 21V4h12v17M15 10h6v11H2M7 8h4M7 12h4M7 16h4',
  shield:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6',
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  folder:'M2 6q0-2 2-2h6l3 3h7q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z M2 10h20',
@@ -15,7 +16,7 @@ const paths={
 }
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
 const brand=`<div class="brand">${icon('shield')}Docusave</div>`
-const nav={home:'Vue d’ensemble',folder:'Mes documents',inbox:'Réceptions',star:'Favoris',share:'Partages et envois',clock:'Activité',trash:'Corbeille',user:'Mon compte'}
+const nav={home:'Vue d’ensemble',folder:'Mes documents',inbox:'Réceptions',star:'Favoris',share:'Partages et envois',shield:'Signatures et archives',employer:'Portail employeur',clock:'Activité',trash:'Corbeille',user:'Mon compte'}
 const btn=(a,t,c='',k='',title='')=>`<button type="button" class="${c}" data-action="${a}" ${title?`aria-label="${title}" title="${title}"`:''}>${k?icon(k):''}${t}</button>`
 const add=btn('upload','Ajouter un document','primary','plus')
 const date=t=>new Date(t*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})
@@ -35,7 +36,13 @@ function popup(title,body){
  modal.innerHTML=`<div class="bar"><h2>${esc(title)}</h2>${btn('close','','','close','Fermer')}</div>${body}`
  if(!modal.open)modal.showModal()
 }
-modal.addEventListener('close',()=>document.body.append($('#notice')))
+modal.addEventListener('close',()=>{
+ if(!modal.open){
+  document.body.append($('#notice'))
+  modal.replaceChildren()
+  plannedBatch=null
+ }
+})
 async function api(url,body,binary=false,headers={}){
  const r=await fetch('/api/'+url,body===undefined?{}:{method:'POST',headers:{...headers,'X-Docusave':'1','Content-Type':body instanceof File?'application/octet-stream':'application/json'},body:body instanceof File?body:JSON.stringify(body)})
  if(!r.ok){
@@ -49,23 +56,25 @@ function landing(body){
  app.innerHTML=`<div class="auth"><section class="intro"><div>${brand}<img src="/vault.svg" alt=""><h1>Vos papiers, à portée de main.</h1><p>Du premier contrat au dernier bulletin de paie, retrouvez vos documents professionnels et personnels au même endroit.</p></div></section><section class="access">${body}</section></div>`
 }
 function auth(register=false){
- state=null;page='home';query=category=''
+ state=null;ocrHits=[];plannedBatch=null;page='home';query=category=''
  landing(`<h1>${register?'Créer mon espace':'Bon retour'}</h1><p>${register?'Aucune invitation employeur nécessaire.':'Connectez-vous à votre espace personnel.'}</p>
  <form data-form="${register?'register':'login'}"><label>Adresse e-mail<input name="email" type="email" required autocomplete="email"></label>
  <label>Mot de passe<input name="password" type="password" minlength="12" maxlength="256" required autocomplete="${register?'new':'current'}-password"></label>
- <small>12 caractères minimum. ${register?'Conservez-le soigneusement, aucune réinitialisation par e-mail n’est configurée.':''}</small>
+ <small>12 caractères minimum. ${register?'Vérifiez votre adresse pour permettre la récupération du compte.':''}</small>
+ ${register?'':otpField(true)}
  <button class="primary">${register?'Créer mon compte':'Se connecter'}</button></form>
+ ${register?'':btn('forgot','Mot de passe oublié ?')}
  ${btn(register?'login':'register',register?'J’ai déjà un compte':'Créer un compte')}`)
 }
 async function refresh(){
  state=await api('state')
  const used=state.docs.reduce((a,b)=>a+b.size,0)
- app.innerHTML=`<aside>${btn('menu','Fermer','mobile','close')}${brand}${Object.entries(nav).map(([k,t])=>btn('nav:'+k,t,page===k?'active':'',k)).join('')}
- <div class="spacer"></div><section><small>Stockage utilisé</small><progress max="${state.quota}" value="${used}"></progress><small>${size(used)} sur 200 Mo</small></section>
+ app.innerHTML=`<aside>${btn('menu','Fermer','mobile','close')}${brand}${Object.entries(nav).filter(([k])=>k!=='employer'||state.pro.allowed).map(([k,t])=>btn('nav:'+k,t,page===k?'active':'',k)).join('')}
+ <div class="spacer"></div><section><small>Stockage utilisé</small><progress max="${state.quota}" value="${used}"></progress><small>${size(used)} sur ${size(state.quota)}</small></section>
  ${btn('logout','Déconnexion','','logout')}</aside>
  <div class="workspace"><header>${btn('menu','','mobile','menu','Menu')}<input type="search" aria-label="Rechercher" id="search" placeholder="Rechercher un document, un émetteur…" value="${esc(query)}">
  ${btn('nav:user',`<b>${esc(state.email[0].toUpperCase())}</b>`,'','','Mon compte')}</header><section class="wrap"></section></div>`
- $('#search').oninput=e=>{query=e.target.value;category='';page='folder';render()}
+ $('#search').oninput=e=>searchText(e.target.value)
  render()
 }
 const empty=s=>`<div class="empty">${icon('folder')}<p>${s}</p></div>`
@@ -77,6 +86,7 @@ function render(){
  const target=$('.wrap')
  document.querySelectorAll('aside button').forEach(b=>b.classList.toggle('active',b.dataset.action==='nav:'+page))
  target.innerHTML=`<div class="bar"><h1>${nav[page]}</h1>${page==='folder'?add:''}</div>`
+ if(page==='shield'||page==='employer'){target.innerHTML+=businessPage();return}
  if(page==='home'){
   const soon=active.filter(d=>d.due&&Date.parse(d.due)<=Date.now()+30*86400000)
   target.innerHTML=`<div class="hero"><div><div class="tag">Mon espace personnel</div><h1>Mon coffre documentaire</h1>
@@ -89,6 +99,7 @@ function render(){
  if(page==='user'||page==='inbox')target.innerHTML+=`<section class="panel box"><h2>Mon code de réception</h2><p>Communiquez ce code à un expéditeur de confiance pour recevoir des documents. Il ne donne aucun accès à vos fichiers.</p>
  <code>${esc(code)}</code><div class="actions">${btn('copycode','Copier','outline')}${btn('rotate','Renouveler')}</div></section>`
  if(page==='user'){
+  target.innerHTML+=securityPanel()
   target.innerHTML+=`<section class="panel box"><h2>${esc(email)}</h2><p>Téléchargez une archive de tous vos documents hors corbeille. Le ZIP n’est pas chiffré.</p><a class="primary" href="/api/export">${icon('down')}Exporter en ZIP</a></section>
   <section class="panel box"><h2>Sécurité du compte</h2><p>Modifier le mot de passe ferme toutes vos sessions.</p>
   <div class="actions">${btn('password','Modifier mon mot de passe','outline')}${btn('remove','Supprimer mon compte','danger')}</div></section>`
@@ -104,8 +115,8 @@ function render(){
   return
  }
  if(page==='trash')target.innerHTML+='<p>La corbeille occupe de l’espace. Les liens sont révoqués dès la mise à la corbeille.</p>'
- if(page==='inbox')target.innerHTML+='<p>Les adresses des expéditeurs sont déclaratives et non vérifiées.</p>'
- let list=docs.filter(d=>Boolean(d.trash)===(page==='trash')&&(page!=='star'||d.favorite)&&(page!=='inbox'||d.delivery)&&(!category||d.cat===category)&&[d.name,d.source,d.cat].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+ if(page==='inbox')target.innerHTML+='<p>Seuls les envois du portail employeur portent la mention Portail employeur.</p>'
+ let list=docs.filter(d=>Boolean(d.trash)===(page==='trash')&&(page!=='star'||d.favorite)&&(page!=='inbox'||d.delivery)&&(!category||d.cat===category)&&(ocrHits.includes(d.id)||[d.name,d.source,d.cat].join(' ').toLowerCase().includes(query.trim().toLowerCase())))
  if(sort==='Nom')list.sort((a,b)=>a.name.localeCompare(b.name,'fr'))
  if(sort==='Plus anciens')list.reverse()
  target.innerHTML+=`<div class="bar"><strong>${list.length} résultat(s)</strong><div class="tools"><select aria-label="Catégorie" id="category"><option value="">Tous les dossiers</option>${options(categories,category)}</select><select id="sort" aria-label="Trier">${options(['Plus récents','Plus anciens','Nom'],sort)}</select></div></div>`+panel(list.map(row).join('')||empty('Aucun document à afficher'))
@@ -136,15 +147,16 @@ function view(d){
  popup(d.name,`<p>${esc(d.cat)} · ${esc(d.source)} · ${date(d.created)} · ${size(d.size)}</p>
  ${d.ext==='pdf'?`<iframe title="Aperçu PDF" src="${url}?preview=true"></iframe>`:`<img alt="Aperçu" src="${url}?preview=true">`}
  <details><summary>Empreinte SHA-256</summary><code>${d.hash}</code></details>
- ${d.delivery?'<p>Copie reçue · identité de l’expéditeur non vérifiée. La confirmation vaut accusé de réception uniquement.</p>':''}
+ ${d.payroll?'<p>Portail employeur · envoi par un compte employeur habilité.</p>':d.delivery?'<p>Copie reçue · identité de l’expéditeur non vérifiée. La confirmation vaut accusé de réception uniquement.</p>':''}
  <div class="actions"><a class="primary" href="${url}">Télécharger</a>
  ${d.trash?b('restore','Restaurer')+b('delete','Supprimer définitivement','danger'):
- (d.delivery&&!d.ack?b('ack','Confirmer la réception'):'')+b('edit','Modifier')+b('share','Créer un lien')+b('send','Envoyer une copie')+b('trash','Corbeille','danger')}</div>`)
+ (d.delivery&&!d.ack?b('ack','Confirmer la réception'):'')+b('edit','Modifier')+b('share','Créer un lien')+b('send','Envoyer une copie')+extraButtons(d,b)+b('trash','Corbeille','danger')}</div>`)
 }
 async function act(key){
  const [a,i]=key.split(':')
  const d=state?.docs.find(x=>x.id===Number(i))
  if(a==='close')return modal.close()
+ if(await proAction(a,i,d))return
  if(a==='menu')return $('aside').classList.toggle('open')
  if(a==='register'||a==='login')return auth(a==='register')
  if(a==='redeem'){
@@ -160,14 +172,14 @@ async function act(key){
   const remove=a==='remove'
   return popup(remove?'Supprimer mon compte':'Modifier mon mot de passe',form(a,
    '<label>Mot de passe actuel<input name="current" type="password" autocomplete="current-password" required></label>'+
-   (remove?'<p>Suppression définitive de votre espace et de vos liens. Les copies et traces d’envoi chez vos correspondants seront conservées.</p><label>Recopiez votre adresse e-mail<input type="email" name="confirm" required></label>':
+   (state.pro.mfa?otpField():'')+(remove?'<p>Suppression définitive de votre espace et de vos liens. Les copies et traces d’envoi chez vos correspondants seront conservées.</p><label>Recopiez votre adresse e-mail<input type="email" name="confirm" required></label>':
    '<label>Nouveau mot de passe<input name="new" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>'),
    remove?'Supprimer définitivement':'Modifier et me déconnecter'))
  }
  if(a==='logout'){await api('logout',{});return auth()}
  if(a==='nav'||a==='cat'){
   page=a==='cat'?'folder':i;category=a==='cat'?state.categories[i]:''
-  query='';$('#search').value='';$('aside').classList.remove('open')
+  query='';ocrHits=[];$('#search').value='';$('aside').classList.remove('open')
   render();window.scrollTo(0,0);return
  }
  if(a==='upload'||a==='edit')return editor(d)
@@ -195,6 +207,7 @@ document.addEventListener('submit',async e=>{
  const [a,i]=f.dataset.form.split(':')
  submit.disabled=true
  try{
+  if(await proSubmit(a,i,data))return
   if(a==='password'||a==='remove'){
    await api('account/'+a,data)
    modal.close();auth();notice(a==='remove'?'Compte supprimé':'Mot de passe modifié');return
@@ -224,4 +237,7 @@ document.addEventListener('submit',async e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('aside')?.classList.remove('open')})
 window.addEventListener('hashchange',()=>location.reload())
 if(location.hash)landing(`<h1>Document partagé</h1><p>Le lien est valable une seule fois. Vérifiez l’origine du document avant de l’ouvrir.</p>${btn('redeem','Télécharger','primary','down')}`)
-else refresh().catch(err=>{if(!$('.auth'))notice(err.message)})
+else {
+ if(location.search==='?identity=return'){page='user';history.replaceState(null,'','/')}
+ refresh().catch(err=>{if(!$('.auth'))notice(err.message)})
+}

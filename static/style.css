@@ -13,3 +13,7 @@ dialog{padding:24px;width:min(94%,570px);color:inherit;max-height:90dvh}dialog::
 @media(max-width:1050px){.tiles{grid-template-columns:repeat(3,1fr)}.row .date,.row .chip{display:none}}
 @media(max-width:800px){aside{display:none}aside.open{display:flex;width:min(90%,310px);box-shadow:0 0 0 100vw #09293888}.workspace{margin:0}.mobile{display:flex}.hero img{width:30%}.wrap{padding-top:18px}.row{gap:4px}.row button{padding:8px}.auth{display:block}.intro{padding:22px}.intro img,.intro p,.intro h1{display:none}.access{padding:30px 20px}.panel{padding:0 10px}.box{padding:18px}}
 @media(max-width:530px){.hero img{display:none}.tiles{grid-template-columns:repeat(2,1fr);gap:8px}.tiles button{padding:12px;font-size:14px}.tiles button:last-child{grid-column:span 2;flex-direction:row;align-items:center;gap:10px}.tiles button:last-child span{margin:0}.hero{padding:22px}.bar{gap:8px}.row{font-size:14px}.row small{font-size:12px}.tools{gap:6px}dialog{padding:16px}}
+textarea,pre{font:14px/1.6 ui-monospace,monospace;width:100%;padding:12px;border:1px solid #d6e0e6;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap;color:inherit;background:#f7fafb}
+aside button{padding:10px 12px}
+aside .brand{margin-bottom:20px}
+@media(max-width:530px){.panel .row{flex-wrap:wrap}.panel .row .title{min-width:100px}}
