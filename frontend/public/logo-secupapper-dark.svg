@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 100" fill="none">
+  <g>
+    <polygon points="32.55,16.08 50,6 67.45,16.08 67.45,36.23" fill="#6366F1" transform="rotate(0 50 50)" />
+    <polygon points="32.55,16.08 50,6 67.45,16.08 67.45,36.23" fill="#14B8A6" transform="rotate(60 50 50)" />
+    <polygon points="32.55,16.08 50,6 67.45,16.08 67.45,36.23" fill="#6366F1" transform="rotate(120 50 50)" />
+    <polygon points="32.55,16.08 50,6 67.45,16.08 67.45,36.23" fill="#14B8A6" transform="rotate(180 50 50)" />
+    <polygon points="32.55,16.08 50,6 67.45,16.08 67.45,36.23" fill="#6366F1" transform="rotate(240 50 50)" />
+    <polygon points="32.55,16.08 50,6 67.45,16.08 67.45,36.23" fill="#14B8A6" transform="rotate(300 50 50)" />
+  </g>
+  <text x="116" y="65" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="46" font-weight="700" letter-spacing="-0.03em" fill="#FFFFFF">Secupapper</text>
+</svg>
