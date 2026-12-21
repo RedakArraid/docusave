@@ -1,0 +1,55 @@
+name: Docusave mobile
+on:
+  push:
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  pull_request:
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: android
+          - os: macos-latest
+            platform: ios
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash prepare.sh
+      - run: flutter analyze lib test
+      - run: flutter test
+      - if: matrix.platform == 'android'
+        run: flutter build apk --debug
+      - if: matrix.platform == 'ios'
+        run: |
+          flutter build ios --simulator --debug
+          ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app simulator.zip
+          flutter build ios --release --no-codesign
+          ditto -c -k --keepParent build/ios/iphoneos/Runner.app unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docusave-${{ matrix.platform }}-test
+          if-no-files-found: error
+          path: |
+            mobile/build/app/outputs/flutter-apk/app-debug.apk
+            mobile/simulator.zip
+            mobile/unsigned.zip
+            mobile/pubspec.lock
