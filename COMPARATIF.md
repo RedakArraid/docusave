@@ -13,10 +13,10 @@ Analyse du point de vue d’un salarié qui change d’employeur, conserve des p
 
 | Besoin | Fonction disponible | Écart à combler |
 | --- | --- | --- |
-| Recevoir des documents au fil des emplois | Compte autonome et code de dépôt renouvelable. Chaque envoi crée une copie indépendante. | Vérifier les entreprises, intégrer les logiciels de paie et gérer les campagnes d’envoi. |
-| Suivre un contrat | Empreinte du fichier, état d’envoi et accusé de réception horodaté par le serveur. | Brancher un prestataire de signature, gérer les preuves et les relances. |
-| Classer et retrouver | Cinq dossiers, recherche sur les métadonnées, favoris, échéances et détection de doublons. | OCR, dossiers personnalisés et indexation du contenu. |
+| Recevoir des documents au fil des emplois | Compte autonome et code de dépôt renouvelable. Lots de 100 PDF avec contrôle de l’adresse et du code. | Vérifier le mandat des entreprises et intégrer les logiciels de paie. |
+| Suivre un contrat | Connecteur Dropbox Sign et récupération manuelle du PDF final. | Valider le niveau de signature, les preuves et les relances avec le prestataire. |
+| Classer et retrouver | Cinq dossiers, recherche sur les métadonnées, favoris, échéances, détection de doublons et recherche dans le texte OCR. | Dossiers personnalisés et indexation de plus de cinq pages. |
 | Communiquer un justificatif | Lien révocable à usage unique et durée réglable. | Ajouter une vérification indépendante du destinataire. |
-| Conserver la maîtrise des données | Export ZIP et hébergement choisi par l’exploitant. | La capacité pilote de 200 Mo est inférieure aux offres citées. Un stockage évolutif et des garanties de conservation restent à mettre en place. |
+| Conserver la maîtrise des données | Export ZIP, stockage S3 facultatif et manifestes signés. | Faire auditer la conservation et tester les volumes de production. |
 
 Docusave accepte des fichiers déjà téléchargés depuis ces services. Aucun accès automatique à un compte tiers ni aucune affiliation avec les éditeurs.

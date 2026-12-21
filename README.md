@@ -1,10 +1,16 @@
 # Docusave
 
-Docusave est une application web en français pour classer des documents personnels et professionnels, recevoir des copies de plusieurs expéditeurs et partager un fichier sans donner accès à son espace.
+[![Tests Docusave](https://github.com/RedakArraid/docusave/actions/workflows/tests.yml/badge.svg)](https://github.com/RedakArraid/docusave/actions/workflows/tests.yml)
 
-**Version pilote auto-hébergée.** Utilisez des fichiers fictifs pour les essais. Aucun service externe de signature, de collecte ou d’archivage certifié n’est connecté. Consultez le [comparatif et les choix fonctionnels](COMPARATIF.md).
+Application web française pour recevoir, classer, rechercher et partager des fichiers personnels ou RH. Les fonctions professionnelles sont activées selon la configuration et les droits du compte.
 
-## Démarrage avec Docker Compose
+**Version de validation.** Utiliser des données fictives. Les tests des connecteurs utilisent des doublures. Un contrôle de configuration et un manifeste signé localement ne valent ni certification, ni audit de conformité indépendant, ni horodatage qualifié.
+
+[Configuration et exploitation](EXPLOITATION.md) · [Comparatif fonctionnel](COMPARATIF.md) · [Tests](https://github.com/RedakArraid/docusave/actions)
+
+## Démarrer en local
+
+Avec Docker Compose 2.24 ou plus récent, lancer les commandes suivantes.
 
 ```sh
 git clone https://github.com/RedakArraid/docusave.git
@@ -12,9 +18,9 @@ cd docusave
 docker compose up --build -d
 ```
 
-Ouvrir [Docusave en local](http://127.0.0.1:8000), puis choisir **Créer un compte**. Le serveur écoute sur la boucle locale de la machine hôte. Les liens générés en local ne fonctionnent que sur cette machine. Pour arrêter le service, lancer `docker compose down`. Conserver le volume nommé `vault`.
+Ouvrir [Docusave](http://127.0.0.1:8000), puis choisir **Créer un compte**. Aucun compte de démonstration ni mot de passe par défaut. L’application écoute sur l’interface locale de la machine hôte. Les liens créés sur cette adresse sont utilisables sur cette machine. Arrêter avec `docker compose down` et conserver le volume `vault`.
 
-## Démarrage avec Python 3.12
+### Autre installation avec Python 3.12
 
 Depuis le répertoire du projet, sous Linux ou macOS, exécuter les commandes suivantes.
 
@@ -25,42 +31,42 @@ python -m pip install -r requirements.txt
 python -m uvicorn app:app --no-access-log
 ```
 
-Sous Windows, activer le même environnement avec `.venv\Scripts\Activate.ps1`. Le serveur reste accessible sur [127.0.0.1:8000](http://127.0.0.1:8000). Il crée automatiquement sa base et sa clé. Aucun mot de passe par défaut.
+Sous Windows, activer l’environnement avec `.venv\Scripts\Activate.ps1`. Pour l’OCR local, installer Poppler, Tesseract et les données linguistiques utilisées. Docker installe le français et l’anglais. Hors Docker, les variables sont lues dans l’environnement du processus et le moteur utilise l’anglais par défaut.
 
-## Essai à deux comptes
+## Parcours à essayer
 
-1. Créer deux comptes dans deux profils de navigateur différents. Employer des adresses fictives pour ce test.
-2. Dans le premier espace, importer un ou plusieurs PDF non protégés, JPEG ou PNG. Un fichier est limité à 15 Mo et un compte à 200 Mo, corbeille incluse. Le même contenu est refusé deux fois dans un compte.
-3. Choisir un dossier et une date facultative. Les échéances passées ou dans les 30 jours apparaissent sur l’accueil. La recherche porte sur le nom, l’émetteur et la catégorie.
-4. Dans le second espace, copier le code dans **Réceptions**. Ce code autorise des dépôts. Le renouveler si nécessaire.
-5. Dans le premier, ouvrir le fichier, choisir **Envoyer une copie** puis coller le code. Dans le second, ouvrir la copie reçue et confirmer sa réception. Le premier compte voit l’état dans **Partages et envois**. Les deux copies sont indépendantes.
-6. Pour un tiers sans compte, choisir **Créer un lien**, sélectionner 24 heures, 7 jours ou 30 jours et copier le lien immédiatement. Le premier téléchargement consomme le lien, même si le transfert est interrompu. Il est révocable avant utilisation.
-7. Vérifier les favoris, la restauration, les 100 derniers événements et l’export ZIP dans **Mon compte**. Le ZIP contient les fichiers hors corbeille, sans le journal ni les métadonnées. Le conserver en lieu sûr.
+| Espace | Fonction |
+| --- | --- |
+| Vue d’ensemble | Ajouter des PDF non protégés, JPEG et PNG. Consulter les échéances passées ou dans les 30 jours. Limites initiales de 15 Mo par fichier et de 200 Mo par compte, corbeille incluse. |
+| Mes documents | Classer, modifier les métadonnées, gérer les favoris, rechercher et restaurer. Le contenu identique est refusé dans un même compte. |
+| Aperçu | Choisir **Reconnaître le texte** pour indexer localement une image ou les cinq premières pages d’un PDF. Rechercher ensuite deux caractères ou plus. |
+| Réceptions | Transmettre un code renouvelable à un expéditeur de confiance. Une copie reçue reste indépendante de l’original. Confirmer la réception pour mettre à jour le suivi de l’expéditeur. |
+| Partages et envois | Créer un lien révocable à usage unique de 24 heures, 7 jours ou 30 jours. Le téléchargement consomme le lien même si le transfert échoue ensuite. |
+| Mon compte | Activer le TOTP, conserver les huit codes de secours, vérifier l’e-mail, lancer une vérification d’identité, changer le mot de passe, exporter le ZIP ou supprimer le compte. |
+| Portail employeur | Préparer un lot de 1 à 100 PDF distincts, vérifier le récapitulatif et confirmer avec le second facteur. Suivre les accusés de réception. |
+| Signatures et archives | Suivre les demandes Dropbox Sign, importer le PDF terminé, exporter les archives contrôlées et télécharger un rapport signé. |
 
-## Architecture et exploitation
-
-- `app.py` regroupe les routes FastAPI et les transactions SQLite. `static/` fournit l’interface HTML, CSS et JavaScript sans CDN. Une seule instance est prévue. Les imports et exports transitent en mémoire.
-- Le serveur chiffre les fichiers avec AES-256-GCM et lie chaque contenu à l’identifiant du compte et du fichier. La clé locale `master.key` permet au serveur de déchiffrer les fichiers. Les noms, adresses, empreintes, codes de réception et journaux sont en clair dans SQLite. Une personne ayant accès à la base et à la clé peut lire les documents.
-- Les mots de passe utilisent scrypt avec sel individuel. Les sessions durent huit heures, avec cookie HttpOnly et SameSite strict. Les jetons de partage sont stockés sous forme d’empreintes. Le changement de mot de passe invalide les sessions. L’inscription est libre et les e-mails ne sont pas vérifiés. Il n’existe pas de récupération par e-mail.
-- `DOCUSAVE_DATA` désigne le répertoire des données, par défaut `data/`. Pour une sauvegarde cohérente, arrêter le service et sauvegarder le répertoire complet, y compris les fichiers SQLite annexes. Conserver la clé sous protection distincte et tester la restauration sur une instance isolée. Sa perte rend les contenus illisibles.
-- La suppression d’un compte enlève ses fichiers et ses liens de la base active. Les copies et traces de transmission chez les correspondants et les sauvegardes peuvent subsister. Aucune purge périodique ni garantie d’effacement physique.
-- Ne pas exposer cette version directement à Internet. Avant tout pilote distant, restreindre les inscriptions et l’accès réseau, terminer TLS sur un proxy de confiance, activer `DOCUSAVE_HTTPS=1` pour les cookies Secure, contrôler les limites de débit et de taille et isoler les analyses de fichiers. Le contrôle de format ne remplace pas un antivirus.
-- Avant des données RH réelles, prévoir vérification d’identité, MFA, gestion séparée des clés, supervision, sauvegardes et tests de reprise, audit de sécurité, politique de conservation et analyse des obligations applicables. L’accusé de réception enregistre une action de compte. Il ne prouve ni l’identité ni la signature d’un contrat.
+Les boutons dépendant de services absents sont masqués ou signalés. Les destinataires des partages par lien ne sont pas authentifiés. Une confirmation de réception ne signe aucun contrat. Les exports téléchargés sont en clair.
 
 ## Tests
 
 ```sh
 python -m unittest -v
-```
-
-Les tests créent une base temporaire. Le test Chromium nécessite un serveur de test dédié sur le port 8765. Il crée un vrai compte et une image fictive sur cette instance.
-
-```sh
 python -m pip install playwright
 python -m playwright install chromium
 DOCUSAVE_DATA=demo python -m uvicorn app:app --port 8765 --no-access-log
-# Dans un autre terminal avec le même environnement activé
+# Dans un autre terminal avec le même environnement
 python browser_test.py
 ```
 
-[GitHub Actions](https://github.com/RedakArraid/docusave/actions) exécute les tests du serveur et le parcours Chromium à chaque push ou proposition de modification.
+Le test navigateur crée un vrai compte fictif et un fichier dans l’instance de test. Lancer les tests sur une instance isolée. L’intégration continue installe les dépendances OCR, teste le serveur et Chromium, puis construit l’image Docker.
+
+## Organisation
+
+- `app.py` expose l’application FastAPI et les ressources statiques.
+- `core.py` gère comptes, sessions, fichiers, partage, export et SQLite.
+- `security.py` regroupe migrations, TOTP, codes de secours et SMTP.
+- `providers.py` regroupe S3, Stripe Identity, Dropbox Sign et l’OCR.
+- `commercial.py` applique les contrôles d’accès et traite les opérations professionnelles.
+- `audit.py` assure les contrôles locaux, la vérification hors ligne et la maintenance S3.
+- `static/` fournit l’interface sans dépendance à un CDN.
