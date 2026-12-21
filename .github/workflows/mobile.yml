@@ -29,6 +29,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        if: matrix.platform == 'android'
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -38,7 +40,15 @@ jobs:
       - run: flutter analyze lib test
       - run: flutter test
       - if: matrix.platform == 'android'
-        run: flutter build apk --debug
+        name: Build Android APK
+        run: |
+          set -o pipefail
+          for delay in 30 90 180 0; do
+            if flutter build apk --debug 2>&1 | tee "$RUNNER_TEMP/android.log"; then exit 0; fi
+            if [ "$delay" = 0 ] || ! grep -Eiq '429|Too Many Requests|downloading artifacts from the network' "$RUNNER_TEMP/android.log"; then exit 1; fi
+            sleep "$delay"
+          done
+          exit 1
       - if: matrix.platform == 'ios'
         run: |
           flutter build ios --simulator --debug

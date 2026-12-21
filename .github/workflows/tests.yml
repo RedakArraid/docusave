@@ -4,6 +4,8 @@ permissions:
   contents: read
 jobs:
   tests:
+    env:
+      DOCUSAVE_MARKET: CI
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

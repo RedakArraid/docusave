@@ -17,3 +17,5 @@ textarea,pre{font:14px/1.6 ui-monospace,monospace;width:100%;padding:12px;border
 aside button{padding:10px 12px}
 aside .brand{margin-bottom:20px}
 @media(max-width:530px){.panel .row{flex-wrap:wrap}.panel .row .title{min-width:100px}}
+.accept{display:flex;align-items:start;gap:12px}
+.accept input{width:20px;height:20px;flex-shrink:0;accent-color:#087868}

@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const paths={
+ collect:'M3 11a9 9 0 0 1 16-5l2 3M21 3v6h-6M21 13A9 9 0 0 1 5 18l-2-3M3 21v-6h6',
  employer:'M3 21V4h12v17M15 10h6v11H2M7 8h4M7 12h4M7 16h4',
  shield:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6',
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -16,11 +17,11 @@ const paths={
 }
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
 const brand=`<div class="brand">${icon('shield')}Docusave</div>`
-const nav={home:'Vue d’ensemble',folder:'Mes documents',inbox:'Réceptions',star:'Favoris',share:'Partages et envois',shield:'Signatures et archives',employer:'Portail employeur',clock:'Activité',trash:'Corbeille',user:'Mon compte'}
+const nav={home:'Vue d’ensemble',folder:'Mes documents',inbox:'Réceptions',star:'Favoris',collect:'Collecte automatique',share:'Partages et envois',shield:'Signatures et archives',employer:'Portail employeur',clock:'Activité',trash:'Corbeille',user:'Mon compte'}
 const btn=(a,t,c='',k='',title='')=>`<button type="button" class="${c}" data-action="${a}" ${title?`aria-label="${title}" title="${title}"`:''}>${k?icon(k):''}${t}</button>`
 const add=btn('upload','Ajouter un document','primary','plus')
-const date=t=>new Date(t*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})
-const stamp=t=>new Date(t*1000).toLocaleString('fr-FR')
+const date=t=>new Date(t*1000).toLocaleDateString(state?.market==='CI'?'fr-CI':'fr-FR',{timeZone:state?.market==='CI'?'Africa/Abidjan':undefined,day:'numeric',month:'short',year:'numeric'})
+const stamp=t=>new Date(t*1000).toLocaleString(state?.market==='CI'?'fr-CI':'fr-FR',{timeZone:state?.market==='CI'?'Africa/Abidjan':undefined})
 const size=n=>n<1048576?Math.ceil(n/1024)+' Ko':(n/1048576).toFixed(1)+' Mo'
 const options=(items,v)=>items.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')
 let state,page='home',category='',query='',sort='Plus récents',timer
@@ -86,10 +87,11 @@ function render(){
  const target=$('.wrap')
  document.querySelectorAll('aside button').forEach(b=>b.classList.toggle('active',b.dataset.action==='nav:'+page))
  target.innerHTML=`<div class="bar"><h1>${nav[page]}</h1>${page==='folder'?add:''}</div>`
+ if(page==='collect'){collectionPage(target);return}
  if(page==='shield'||page==='employer'){target.innerHTML+=businessPage();return}
  if(page==='home'){
   const soon=active.filter(d=>d.due&&Date.parse(d.due)<=Date.now()+30*86400000)
-  target.innerHTML=`<div class="hero"><div><div class="tag">Mon espace personnel</div><h1>Mon coffre documentaire</h1>
+  target.innerHTML=`<div class="hero"><div><div class="tag">Mon espace personnel${state.market==='CI'?' · Côte d’Ivoire':''}</div><h1>Mon coffre documentaire</h1>
   <p>${active.length} document(s) · ${pending} réception(s) à confirmer</p>${add}</div><img src="/vault.svg" alt=""></div>
   <h2>Mes dossiers</h2><div class="tiles">${categories.map((c,i)=>`<button data-action="cat:${i}"><span class="folder">${icon('folder')}</span>${c}<small>${active.filter(d=>d.cat===c).length} document(s)</small></button>`).join('')}</div>
   ${soon.length?'<h2>Échéances passées ou dans les 30 jours</h2>'+panel(soon.map(row).join('')):''}
@@ -156,6 +158,7 @@ async function act(key){
  const [a,i]=key.split(':')
  const d=state?.docs.find(x=>x.id===Number(i))
  if(a==='close')return modal.close()
+ if(await sourceAction(a,i))return
  if(await proAction(a,i,d))return
  if(a==='menu')return $('aside').classList.toggle('open')
  if(a==='register'||a==='login')return auth(a==='register')
@@ -207,6 +210,10 @@ document.addEventListener('submit',async e=>{
  const [a,i]=f.dataset.form.split(':')
  submit.disabled=true
  try{
+  if(a==='addsource'){
+   const result=await api('collectors',{...data,consent:data.consent==='on'})
+   showCredential(result.value);render();return
+  }
   if(await proSubmit(a,i,data))return
   if(a==='password'||a==='remove'){
    await api('account/'+a,data)

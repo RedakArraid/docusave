@@ -40,6 +40,9 @@ secure = os.getenv("DOCUSAVE_HTTPS") == "1"
 quota = int(os.getenv("QUOTA_MB","200")) * 1024**2
 limit = 15 * 1024**2
 categories = ["Paie", "Contrats", "Administratif", "Personnel", "Autres"]
+market=os.getenv("DOCUSAVE_MARKET","").upper()
+if market=="CI":
+    categories.extend(["Factures","Scolarité","Assurances","Cotisations"])
 mime = {"pdf":"application/pdf", "jpg":"image/jpeg", "png":"image/png"}
 
 
@@ -109,7 +112,7 @@ async def protect(req: Request, call_next):
     if req.method not in ("GET", "HEAD") and req.headers.get("x-docusave") != "1":
         return Response(status_code=403)
     if req.url.path.startswith("/api/") and req.method == "POST":
-        cap = limit if req.url.path == "/api/upload" else (65536 if req.url.path=="/api/payroll" else 8192)
+        cap = limit if req.url.path in ("/api/upload","/api/deposit") else (65536 if req.url.path=="/api/payroll" else 8192)
         length = req.headers.get("content-length", "")
         if not length.isdigit() or int(length) > cap or "transfer-encoding" in req.headers:
             return Response(status_code=413)
@@ -216,7 +219,7 @@ def state(u=Depends(user)):
         def rows(sql):
             return [dict(r) for r in db.execute(sql,(u["id"],))]
         from commercial import profile
-        return dict(pro=profile(db,u),email=u["email"],code=u["code"],quota=quota,categories=categories,
+        return dict(market=market,pro=profile(db,u),email=u["email"],code=u["code"],quota=quota,categories=categories,
             docs=rows("""SELECT d.*,coalesce(acknowledged,0) ack, EXISTS(SELECT 1 FROM payroll WHERE payroll.ref=d.delivery) payroll FROM docs d
                        LEFT JOIN deliveries ON ref=delivery WHERE d.uid=? ORDER BY d.id DESC"""),
             shares=rows("""SELECT s.id,name,expires,remaining FROM shares s JOIN docs d ON d.id=doc
@@ -263,7 +266,7 @@ def put(db,uid,name,meta,ext,raw,delivery=None):
     return ident
 
 
-def upload_file(raw,u,name,cat,source,due):
+def detect_format(raw):
     check(0<len(raw)<=limit,"Fichier vide ou trop volumineux")
     try:
         if raw.startswith(b"%PDF-"):
@@ -277,6 +280,11 @@ def upload_file(raw,u,name,cat,source,due):
                 img.verify()
     except Exception:
         raise HTTPException(400,"PDF non protégé, JPEG ou PNG valide requis")
+    return ext
+
+
+def upload_file(raw,u,name,cat,source,due):
+    ext=detect_format(raw)
     with database() as db:
         return put(db,u["id"],name,metadata(cat,source,due),ext,raw)
 

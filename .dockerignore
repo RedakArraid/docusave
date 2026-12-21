@@ -1,6 +1,7 @@
 *
 !requirements.txt
 !app.py
+!collection.py
 !audit.py
 !security.py
 !commercial.py

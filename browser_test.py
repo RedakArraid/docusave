@@ -41,6 +41,17 @@ with sync_playwright() as pw:
     assert item.value.suggested_filename=='Été.png'
     assert item.value.path().read_bytes()==f.getvalue()
     p.set_viewport_size(dict(width=1280,height=900))
+    click('Collecte automatique')
+    click('Ajouter une source')
+    p.fill('dialog [name=label]','Factures test')
+    p.check('dialog [name=consent]')
+    click('Activer la collecte')
+    p.get_by_text('Clé de dépôt',exact=True).wait_for()
+    assert len(p.locator('#link').input_value())==48
+    p.locator('dialog button').first.click()
+    click('Suspendre')
+    click('Reprendre')
+    p.get_by_text('Suspendre',exact=True).wait_for()
     click('Mon compte')
     click('Activer')
     p.fill('dialog [name=current]',pw_value)
