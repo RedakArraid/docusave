@@ -1,16 +1,16 @@
-name: docusave-v2
+name: secupapper
 
 services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-docusave}
-      POSTGRES_USER: ${POSTGRES_USER:-docusave}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docusave_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-secupapper}
+      POSTGRES_USER: ${POSTGRES_USER:-secupapper}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secupapper_dev_password}
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-docusave} -d ${POSTGRES_DB:-docusave}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-secupapper} -d ${POSTGRES_DB:-secupapper}"]
       interval: 5s
       timeout: 5s
       retries: 15
@@ -34,8 +34,8 @@ services:
     image: minio/minio:latest
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-docusave}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-docusave_minio_secret}
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-secupapper}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-secupapper_minio_secret}
     ports:
       - "127.0.0.1:${MINIO_CONSOLE_PORT:-9011}:9001"
     volumes:
@@ -54,11 +54,11 @@ services:
       minio:
         condition: service_healthy
     environment:
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-docusave}
-      S3_SECRET_KEY: ${S3_SECRET_KEY:-docusave_minio_secret}
-      S3_BUCKET_QUARANTINE: ${S3_BUCKET_QUARANTINE:-docusave-quarantine}
-      S3_BUCKET_VAULT: ${S3_BUCKET_VAULT:-docusave-vault}
-      S3_BUCKET_ARCHIVE: ${S3_BUCKET_ARCHIVE:-docusave-archive}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-secupapper}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-secupapper_minio_secret}
+      S3_BUCKET_QUARANTINE: ${S3_BUCKET_QUARANTINE:-secupapper-quarantine}
+      S3_BUCKET_VAULT: ${S3_BUCKET_VAULT:-secupapper-vault}
+      S3_BUCKET_ARCHIVE: ${S3_BUCKET_ARCHIVE:-secupapper-archive}
     entrypoint: >
       /bin/sh -c "
       mc alias set local http://minio:9000 \"$$S3_ACCESS_KEY\" \"$$S3_SECRET_KEY\" &&
@@ -107,18 +107,18 @@ services:
       PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1:8010}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       DEFAULT_MARKET: ${DEFAULT_MARKET:-CI}
-      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://docusave:docusave_dev_password@postgres:5432/docusave}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://secupapper:secupapper_dev_password@postgres:5432/secupapper}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://minio:9000}
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-docusave}
-      S3_SECRET_KEY: ${S3_SECRET_KEY:-docusave_minio_secret}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-secupapper}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-secupapper_minio_secret}
       S3_REGION: ${S3_REGION:-us-east-1}
-      S3_BUCKET_QUARANTINE: ${S3_BUCKET_QUARANTINE:-docusave-quarantine}
-      S3_BUCKET_VAULT: ${S3_BUCKET_VAULT:-docusave-vault}
-      S3_BUCKET_ARCHIVE: ${S3_BUCKET_ARCHIVE:-docusave-archive}
+      S3_BUCKET_QUARANTINE: ${S3_BUCKET_QUARANTINE:-secupapper-quarantine}
+      S3_BUCKET_VAULT: ${S3_BUCKET_VAULT:-secupapper-vault}
+      S3_BUCKET_ARCHIVE: ${S3_BUCKET_ARCHIVE:-secupapper-archive}
       SMTP_HOST: ${SMTP_HOST:-mailpit}
       SMTP_PORT: ${SMTP_PORT:-1025}
-      SMTP_FROM: ${SMTP_FROM:-noreply@docusave.local}
+      SMTP_FROM: ${SMTP_FROM:-noreply@secupapper.local}
       SMTP_TLS: ${SMTP_TLS:-false}
       CLAMAV_HOST: ${CLAMAV_HOST:-}
       CLAMAV_PORT: ${CLAMAV_PORT:-3310}
@@ -155,18 +155,18 @@ services:
       APP_ENV: ${APP_ENV:-development}
       PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1:8010}
       DEFAULT_MARKET: ${DEFAULT_MARKET:-CI}
-      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://docusave:docusave_dev_password@postgres:5432/docusave}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://secupapper:secupapper_dev_password@postgres:5432/secupapper}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://minio:9000}
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-docusave}
-      S3_SECRET_KEY: ${S3_SECRET_KEY:-docusave_minio_secret}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-secupapper}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-secupapper_minio_secret}
       S3_REGION: ${S3_REGION:-us-east-1}
-      S3_BUCKET_QUARANTINE: ${S3_BUCKET_QUARANTINE:-docusave-quarantine}
-      S3_BUCKET_VAULT: ${S3_BUCKET_VAULT:-docusave-vault}
-      S3_BUCKET_ARCHIVE: ${S3_BUCKET_ARCHIVE:-docusave-archive}
+      S3_BUCKET_QUARANTINE: ${S3_BUCKET_QUARANTINE:-secupapper-quarantine}
+      S3_BUCKET_VAULT: ${S3_BUCKET_VAULT:-secupapper-vault}
+      S3_BUCKET_ARCHIVE: ${S3_BUCKET_ARCHIVE:-secupapper-archive}
       SMTP_HOST: ${SMTP_HOST:-mailpit}
       SMTP_PORT: ${SMTP_PORT:-1025}
-      SMTP_FROM: ${SMTP_FROM:-noreply@docusave.local}
+      SMTP_FROM: ${SMTP_FROM:-noreply@secupapper.local}
       SMTP_TLS: ${SMTP_TLS:-false}
       CLAMAV_HOST: ${CLAMAV_HOST:-}
       CLAMAV_PORT: ${CLAMAV_PORT:-3310}
@@ -184,7 +184,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     ports:
-      - "127.0.0.1:${DOCUSAVE_PORT:-8010}:80"
+      - "127.0.0.1:${SECUPAPPER_PORT:-8010}:80"
     depends_on:
       api:
         condition: service_healthy

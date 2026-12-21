@@ -56,7 +56,7 @@ async def get_current_session_and_user(
 
     # CSRF protection for cookie-authenticated mutating requests
     if used_cookie and req.method not in ("GET", "HEAD", "OPTIONS"):
-        if req.headers.get("x-docusave") != "1":
+        if req.headers.get("x-secupapper") != "1":
             raise HTTPException(status_code=403, detail="En-tête CSRF manquant")
 
     try:

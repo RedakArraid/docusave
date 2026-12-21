@@ -1,6 +1,6 @@
-# Docusave mobile
+# Secupapper mobile
 
-Client Flutter en français pour Android et iOS. Le serveur Docusave doit exposer `/api/mobile` sur une origine HTTPS sans préfixe de chemin. Les cookies de session restent en mémoire. Le client ne désactive pas la validation des certificats.
+Client Flutter en français pour Android et iOS. Le serveur Secupapper doit exposer `/api/mobile` sur une origine HTTPS sans préfixe de chemin. Les cookies de session restent en mémoire. Le client ne désactive pas la validation des certificats.
 
 ## Lancer
 
@@ -11,7 +11,7 @@ cd mobile
 bash prepare.sh
 flutter analyze lib test
 flutter test
-flutter run --dart-define=DOCUSAVE_URL=https://coffre.exemple.ci
+flutter run --dart-define=SECUPAPPER_URL=https://coffre.exemple.ci
 ```
 
 Le script crée les enveloppes Android et iOS depuis les modèles du SDK et déclare Internet, la caméra et les autorisations iOS. Il préserve les répertoires natifs existants. L’origine d’exemple est à remplacer par le serveur de confiance avant tout essai. Aucun serveur public n’est fourni.
@@ -27,7 +27,7 @@ Le script crée les enveloppes Android et iOS depuis les modèles du SDK et déc
 
 ## Distribution
 
-[GitHub Actions](https://github.com/RedakArraid/docusave/actions/workflows/mobile.yml) prépare un APK de débogage, une application pour simulateur iOS et une compilation iOS sans signature. Les artefacts comprennent le verrou des dépendances résolues. Le simulateur peut installer le dossier Runner.app décompressé avec `xcrun simctl install booted Runner.app` sur un environnement compatible.
+[GitHub Actions](https://github.com/RedakArraid/secupapper/actions/workflows/mobile.yml) prépare un APK de débogage, une application pour simulateur iOS et une compilation iOS sans signature. Les artefacts comprennent le verrou des dépendances résolues. Le simulateur peut installer le dossier Runner.app décompressé avec `xcrun simctl install booted Runner.app` sur un environnement compatible.
 
 Aucune clé de publication ni aucun certificat Apple dans le dépôt. Avant distribution publique, valider l’identifiant d’application de l’éditeur, les icônes de marque, la signature, les parcours de confidentialité et de suppression de compte, les appareils physiques et la documentation des boutiques. L’APK de débogage et le paquet iOS non signé ne sont pas des versions de production.
 

@@ -180,7 +180,7 @@ class VaultApi {
       req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $_accessToken');
     }
     if (method != 'GET' && method != 'HEAD') {
-      req.headers.set('X-Docusave', '1');
+      req.headers.set('X-Secupapper', '1');
     }
     if (rawBody != null) {
       req.headers.set(HttpHeaders.contentTypeHeader, contentType ?? 'application/octet-stream');

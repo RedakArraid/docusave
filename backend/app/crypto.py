@@ -126,7 +126,7 @@ def totp_generate_secret() -> str:
     return base64.b32encode(os.urandom(20)).decode("ascii").rstrip("=")
 
 
-def totp_uri(secret_b32: str, email: str, issuer: str = "Docusave") -> str:
+def totp_uri(secret_b32: str, email: str, issuer: str = "Secupapper") -> str:
     from urllib.parse import quote
     label = quote(f"{issuer}:{email}")
     return f"otpauth://totp/{label}?secret={secret_b32}&issuer={quote(issuer)}&digits=6&period=30"

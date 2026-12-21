@@ -1,4 +1,4 @@
-# Docusave en Côte d’Ivoire
+# Secupapper en Côte d’Ivoire
 
 ## Lancement proposé
 
@@ -8,7 +8,7 @@ Commercialiser d’abord la distribution auprès des entreprises, avec une tarif
 
 ## Profil disponible
 
-Définir `DOCUSAVE_MARKET=CI` puis recréer le service. Le fichier `.env.example` inclut ce profil. Les installations existantes sans cette variable gardent leurs catégories originales. Le profil est lié à la base dès le premier démarrage de cette version. Voir le [guide multi-pays](LANCEMENT.md).
+Définir `SECUPAPPER_MARKET=CI` puis recréer le service. Le fichier `.env.example` inclut ce profil. Les installations existantes sans cette variable gardent leurs catégories originales. Le profil est lié à la base dès le premier démarrage de cette version. Voir le [guide multi-pays](LANCEMENT.md).
 
 - Interface française et calendrier web au fuseau Africa/Abidjan.
 - Dossiers supplémentaires **Factures**, **Scolarité**, **Assurances** et **Cotisations**, disponibles aussi sur mobile.

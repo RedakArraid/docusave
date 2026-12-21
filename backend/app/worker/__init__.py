@@ -1,1 +1,1 @@
-"""Async worker for Docusave V2 background jobs."""
+"""Async worker for Secupapper V2 background jobs."""

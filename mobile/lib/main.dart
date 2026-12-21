@@ -10,21 +10,21 @@ import 'package:cunning_document_scanner/cunning_document_scanner.dart';
 import 'client.dart';
 import 'offline.dart';
 
-void main() => runApp(const Docusave());
+void main() => runApp(const Secupapper());
 
-class DocusaveMark extends StatelessWidget {
-  const DocusaveMark({super.key, this.size = 64});
+class SecupapperMark extends StatelessWidget {
+  const SecupapperMark({super.key, this.size = 64});
   final double size;
 
   @override
   Widget build(BuildContext context) => SizedBox(
         width: size,
         height: size,
-        child: CustomPaint(painter: _DocusaveMarkPainter()),
+        child: CustomPaint(painter: _SecupapperMarkPainter()),
       );
 }
 
-class _DocusaveMarkPainter extends CustomPainter {
+class _SecupapperMarkPainter extends CustomPainter {
   static const _blade = [
     Offset(32.55, 16.08),
     Offset(50, 6),
@@ -59,11 +59,11 @@ class _DocusaveMarkPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class Docusave extends StatelessWidget {
-  const Docusave({super.key});
+class Secupapper extends StatelessWidget {
+  const Secupapper({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Docusave',
+        title: 'Secupapper',
         debugShowCheckedModeBanner: false,
         locale: const Locale('fr'),
         supportedLocales: const [Locale('fr')],
@@ -89,7 +89,7 @@ class Vault extends StatefulWidget {
 }
 
 class _VaultState extends State<Vault> {
-  final host = TextEditingController(text: const String.fromEnvironment('DOCUSAVE_URL'));
+  final host = TextEditingController(text: const String.fromEnvironment('SECUPAPPER_URL'));
   final email = TextEditingController(), password = TextEditingController(), otp = TextEditingController();
   final search = TextEditingController();
   VaultApi? api;
@@ -324,9 +324,9 @@ class _VaultState extends State<Vault> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Center(child: DocusaveMark(size: 64)),
+                const Center(child: SecupapperMark(size: 64)),
                 const SizedBox(height: 12),
-                const Text('Docusave', textAlign: TextAlign.center, style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
+                const Text('Secupapper', textAlign: TextAlign.center, style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
                 const Text('Coffre-fort documentaire chiffré', textAlign: TextAlign.center),
                 const SizedBox(height: 28),
                 TextField(
@@ -517,7 +517,7 @@ class _VaultState extends State<Vault> {
       appBar: user == null
           ? null
           : AppBar(
-              title: const Text('Docusave V2'),
+              title: const Text('Secupapper'),
               actions: [IconButton(onPressed: busy ? null : () => run(refresh), icon: const Icon(Icons.refresh), tooltip: 'Actualiser')],
             ),
       body: SafeArea(

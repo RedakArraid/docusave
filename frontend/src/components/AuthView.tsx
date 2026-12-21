@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Lock, Globe, User, Building2 } from 'lucide-react';
 import { api } from '../lib/api';
 import type { UserProfile } from '../lib/types';
-import { DocusaveLogo } from './DocusaveLogo';
+import { SecupapperLogo } from './SecupapperLogo';
 
 interface Props {
   onAuthenticated: (user: UserProfile) => void;
@@ -60,7 +60,7 @@ export function AuthView({ onAuthenticated }: Props) {
       <div className="w-full max-w-4xl grid md:grid-cols-2 bg-white rounded-2xl shadow-2xl overflow-hidden">
         <div className="bg-slate-900 text-white p-8 md:p-10 flex flex-col justify-between">
           <div>
-            <DocusaveLogo
+            <SecupapperLogo
               size={36}
               variant="vibrant"
               className="mb-8"

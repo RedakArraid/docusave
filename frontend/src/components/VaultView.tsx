@@ -252,7 +252,7 @@ export function VaultView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `docusave-export-${job.id.slice(0, 8)}.zip`;
+    a.download = `secupapper-export-${job.id.slice(0, 8)}.zip`;
     a.click();
     URL.revokeObjectURL(url);
   }

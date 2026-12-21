@@ -152,7 +152,7 @@ export function EmployeeInboxView({ user, onRefreshUser }: Props) {
             <Link2 className="w-4 h-4 text-teal-700" /> Relier un employeur ou organisme
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Saisissez le code d’invitation reçu (ex. <code className="font-mono">DS-4829-K7</code>) pour connecter automatiquement votre espace.
+            Saisissez le code d’invitation reçu (ex. <code className="font-mono">SP-4829-K7</code>) pour connecter automatiquement votre espace.
           </p>
         </div>
 
@@ -161,7 +161,7 @@ export function EmployeeInboxView({ user, onRefreshUser }: Props) {
             required
             value={inviteCode}
             onChange={(e) => setInviteCode(e.target.value)}
-            placeholder="Code d’invitation (ex. DS-4829-K7)"
+            placeholder="Code d’invitation (ex. SP-4829-K7)"
             className="flex-1 min-w-[200px] px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono uppercase outline-none focus:ring-2 focus:ring-teal-500"
           />
           <button className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">

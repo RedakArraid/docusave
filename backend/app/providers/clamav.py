@@ -6,7 +6,7 @@ import struct
 
 from app.config import get_settings
 
-logger = logging.getLogger("docusave.clamav")
+logger = logging.getLogger("secupapper.clamav")
 
 
 async def scan_bytes(data: bytes) -> str:

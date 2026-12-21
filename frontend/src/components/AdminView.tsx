@@ -193,7 +193,7 @@ export function AdminView({ section }: { section: AdminSection }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'docusave-audit-plateforme-ed25519.json';
+    a.download = 'secupapper-audit-plateforme-ed25519.json';
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -209,7 +209,7 @@ export function AdminView({ section }: { section: AdminSection }) {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold text-slate-900">Tableau de bord Admin</h1>
-              <p className="text-xs text-slate-500 mt-0.5">Supervision globale de la plateforme Docusave V2</p>
+              <p className="text-xs text-slate-500 mt-0.5">Supervision globale de la plateforme Secupapper</p>
             </div>
             <button onClick={loadSection} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">
               <RefreshCw className="w-3.5 h-3.5" /> Actualiser

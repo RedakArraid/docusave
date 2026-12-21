@@ -8,12 +8,12 @@ from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-logger = logging.getLogger("docusave.config")
+logger = logging.getLogger("secupapper.config")
 
 
 def _dev_derived_key(label: str) -> bytes:
     """Deterministic fallback key strictly for local development when env keys are omitted."""
-    return hashlib.sha256(f"docusave-v2-dev-only:{label}".encode()).digest()
+    return hashlib.sha256(f"secupapper-v2-dev-only:{label}".encode()).digest()
 
 
 def _parse_key_bytes(raw: str) -> bytes:
@@ -35,17 +35,17 @@ class Settings(BaseSettings):
     default_market: str = "CI"
 
     # Database & Redis
-    database_url: str = "postgresql+asyncpg://docusave:docusave_dev_password@postgres:5432/docusave"
+    database_url: str = "postgresql+asyncpg://secupapper:secupapper_dev_password@postgres:5432/secupapper"
     redis_url: str = "redis://redis:6379/0"
 
     # S3 / MinIO
     s3_endpoint_url: str = "http://minio:9000"
-    s3_access_key: str = "docusave"
-    s3_secret_key: str = "docusave_minio_secret"
+    s3_access_key: str = "secupapper"
+    s3_secret_key: str = "secupapper_minio_secret"
     s3_region: str = "us-east-1"
-    s3_bucket_quarantine: str = "docusave-quarantine"
-    s3_bucket_vault: str = "docusave-vault"
-    s3_bucket_archive: str = "docusave-archive"
+    s3_bucket_quarantine: str = "secupapper-quarantine"
+    s3_bucket_vault: str = "secupapper-vault"
+    s3_bucket_archive: str = "secupapper-archive"
 
     # Cryptography
     jwt_secret: str = ""
@@ -59,7 +59,7 @@ class Settings(BaseSettings):
     # SMTP
     smtp_host: str = "mailpit"
     smtp_port: int = 1025
-    smtp_from: str = "noreply@docusave.local"
+    smtp_from: str = "noreply@secupapper.local"
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_tls: bool = False

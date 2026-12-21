@@ -1,1 +1,1 @@
-"""Docusave V2 — backend modular monolith."""
+"""Secupapper V2 — backend modular monolith."""

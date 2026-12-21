@@ -11,7 +11,7 @@ from botocore.exceptions import ClientError
 
 from app.config import get_settings
 
-logger = logging.getLogger("docusave.storage")
+logger = logging.getLogger("secupapper.storage")
 
 
 @lru_cache(maxsize=1)

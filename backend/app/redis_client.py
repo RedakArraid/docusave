@@ -8,12 +8,12 @@ import redis.asyncio as aioredis
 
 from app.config import get_settings
 
-logger = logging.getLogger("docusave.redis")
+logger = logging.getLogger("secupapper.redis")
 
-JOB_QUEUE_KEY = "docusave:jobs"
-REVOKED_PREFIX = "docusave:revoked:"
-RATE_PREFIX = "docusave:rl:"
-IDEMP_PREFIX = "docusave:idemp:"
+JOB_QUEUE_KEY = "secupapper:jobs"
+REVOKED_PREFIX = "secupapper:revoked:"
+RATE_PREFIX = "secupapper:rl:"
+IDEMP_PREFIX = "secupapper:idemp:"
 
 _pool: aioredis.Redis | None = None
 

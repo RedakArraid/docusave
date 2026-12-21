@@ -1,4 +1,4 @@
-# Docusave V2
+# Secupapper V2
 
 Coffre-fort documentaire personnel et RH conçu comme un **monolithe modulaire robuste dès le départ** (branche `v2` ; l’ancienne version V1 reste intacte sur `main`).
 
@@ -12,9 +12,9 @@ Coffre-fort documentaire personnel et RH conçu comme un **monolithe modulaire r
    [FastAPI Modular API]  ──────► OpenAPI (/api/docs) · Prometheus (/metrics)
      │       │        │
 [PostgreSQL] [Redis] [MinIO S3]
-     │       │        │   ├── docusave-quarantine
-     │       │        │   ├── docusave-vault (versionné, AES-256-GCM Envelope)
-     ▼       ▼        ▼   └── docusave-archive (versionné)
+     │       │        │   ├── secupapper-quarantine
+     │       │        │   ├── secupapper-vault (versionné, AES-256-GCM Envelope)
+     ▼       ▼        ▼   └── secupapper-archive (versionné)
  [Async Worker (Outbox + Queue)]
      ├── Pipeline quarantaine → ClamAV (optionnel) → Chiffrement DEK/KEK
      ├── OCR asynchrone (pypdf + Poppler/Tesseract fra+eng) → tsvector GIN
@@ -27,7 +27,7 @@ Coffre-fort documentaire personnel et RH conçu comme un **monolithe modulaire r
 - **PostgreSQL 16 + Alembic** : concurrence réelle, recherche plein texte française (`TSVECTOR` + index GIN), pagination serveur, pattern **Outbox** (`FOR UPDATE SKIP LOCKED`).
 - **Stockage S3 (MinIO en local)** : zéro binaire en base, **upload résumable par fragments** (`init` → `chunks` → `complete`), séparation quarantaine / coffre / archive.
 - **Chiffrement d’enveloppe (Envelope Encryption)** : une clé aléatoire **DEK** AES-256-GCM par document chiffrée par une **KEK versionnée** (`KEK_V1`, rotation instantanée sans rechiffrer les fichiers).
-- **Authentification moderne** : **Argon2id**, JWT courts (15 min) + **Refresh Tokens rotatifs** avec détection de réutilisation (révocation de toutes les sessions en cas de vol), 2FA TOTP anti-replay + 8 codes de secours, sessions web (`HttpOnly` + CSRF `X-Docusave`) et mobile (`Bearer`).
+- **Authentification moderne** : **Argon2id**, JWT courts (15 min) + **Refresh Tokens rotatifs** avec détection de réutilisation (révocation de toutes les sessions en cas de vol), 2FA TOTP anti-replay + 8 codes de secours, sessions web (`HttpOnly` + CSRF `X-Secupapper`) et mobile (`Bearer`).
 - **Partages fiables** : aperçu `GET` sûr qui **ne consomme pas** le lien (protection contre les bots WhatsApp/Slack/mail), téléchargement `POST` protégé par **code PIN** optionnel et compteur atomique.
 - **Preuve & Audit** : journal **chaîné SHA-256** sérialisé par verrou transactionnel PostgreSQL (`pg_advisory_xact_lock`) + rapport **signé Ed25519**.
 - **Multi-pays natif** : `CI` (Côte d’Ivoire, XOF, Wave/OM/MTN/Moov), `SN` (Sénégal, XOF) et `FR` (France/Europe, EUR) configurables par compte et organisation dans [`backend/app/countries.json`](backend/app/countries.json).

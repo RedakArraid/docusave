@@ -1,6 +1,6 @@
 # Collecte automatique
 
-Docusave reçoit des PDF non protégés et des fichiers PNG ou JPEG. Le transfert s’effectue par pièce jointe ou par dépôt HTTPS. Un organisme qui publie uniquement un lien vers un espace connecté nécessite un connecteur autorisé distinct. Docusave ne visite pas ces liens et ne demande jamais les mots de passe des portails personnels.
+Secupapper reçoit des PDF non protégés et des fichiers PNG ou JPEG. Le transfert s’effectue par pièce jointe ou par dépôt HTTPS. Un organisme qui publie uniquement un lien vers un espace connecté nécessite un connecteur autorisé distinct. Secupapper ne visite pas ces liens et ne demande jamais les mots de passe des portails personnels.
 
 ## Configurer depuis le site
 
@@ -22,14 +22,14 @@ from urllib.parse import quote
 import httpx
 
 piece = Path("facture-test.pdf")
-origin = os.environ["DOCUSAVE_URL"].rstrip("/")
+origin = os.environ["SECUPAPPER_URL"].rstrip("/")
 if not origin.startswith("https://"):
     raise ValueError("HTTPS requis")
 response = httpx.post(
     origin + "/api/deposit",
     headers={
-        "Authorization": "Bearer " + os.environ["DOCUSAVE_DEPOSIT_TOKEN"],
-        "X-Docusave": "1",
+        "Authorization": "Bearer " + os.environ["SECUPAPPER_DEPOSIT_TOKEN"],
+        "X-Secupapper": "1",
         "X-Filename": quote(piece.name, safe=""),
         "Content-Type": "application/octet-stream",
     },
@@ -49,7 +49,7 @@ response.raise_for_status()
 
 Une nouvelle transmission de contenu identique à travers la même source reste ignorée même après suppression définitive du fichier. La révocation supprime aussi l’historique de déduplication propre à cette source.
 
-## Relais IMAP réservé à Docusave
+## Relais IMAP réservé à Secupapper
 
 Désactivé par défaut. Utiliser une boîte technique distincte, jamais une boîte personnelle. Le relais doit accepter les alias aléatoires `ds-<48 caractères hexadécimaux>@sous-domaine` et les acheminer vers cette boîte. Il doit **supprimer tout en-tête Delivered-To fourni par l’expéditeur**, puis écrire un seul Delivered-To avec le véritable destinataire d’enveloppe. Un message à plusieurs destinataires doit être séparé en copies par enveloppe. Si cette propriété n’est pas garantie, laisser le mode e-mail désactivé.
 
@@ -57,4 +57,4 @@ Configurer `COLLECT_DOMAIN`, `COLLECT_IMAP_HOST`, `COLLECT_IMAP_USER` et `COLLEC
 
 Le serveur ouvre INBOX en lecture seule et suit UIDVALIDITY et le dernier UID par boîte. Il traite jusqu’à 50 messages par cycle, 22 Mio par message et dix pièces jointes explicites par message. Les contenus intégrés, archives compressées et messages trop volumineux ne sont pas importés. La première synchronisation parcourt les messages déjà présents. Les échecs transitoires du stockage interrompent le cycle et la lecture reprend au prochain passage. Les messages reçus pendant une suspension puis déjà parcourus ne sont pas rejoués. Faire renvoyer les pièces rejetées ou manquées.
 
-La boîte d’entrée conserve une copie des messages indépendamment de Docusave. Définir sa politique d’effacement, son filtrage antispam et antivirus et son contrôle d’accès avant ouverture. Configurer également une limitation de débit et de taille au proxy. Ne journaliser ni les en-têtes d’autorisation ni les alias. Effectuer un test de bout en bout avec deux coffres fictifs avant tout pilote.
+La boîte d’entrée conserve une copie des messages indépendamment de Secupapper. Définir sa politique d’effacement, son filtrage antispam et antivirus et son contrôle d’accès avant ouverture. Configurer également une limitation de débit et de taille au proxy. Ne journaliser ni les en-têtes d’autorisation ni les alias. Effectuer un test de bout en bout avec deux coffres fictifs avant tout pilote.

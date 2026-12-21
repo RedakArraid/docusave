@@ -69,7 +69,7 @@ async def create_checkout(body: CheckoutRequest, user: User = Depends(get_curren
         raise HTTPException(status_code=400, detail="Offre payante invalide pour votre pays")
 
     adapter = CinetPayAdapter()
-    reference = f"DS-{secrets.token_hex(8).upper()}"
+    reference = f"SP-{secrets.token_hex(8).upper()}"
     order = PaymentOrder(
         reference=reference,
         user_id=user.id,
@@ -100,7 +100,7 @@ async def create_checkout(body: CheckoutRequest, user: User = Depends(get_curren
             "message": "Commande enregistrée. Configurez CINETPAY_API_KEY, CINETPAY_SITE_ID et PUBLIC_URL en HTTPS pour activer le guichet Mobile Money.",
         }
 
-    res = await adapter.create_checkout(reference, order.amount, order.currency, f"Docusave {body.plan_name}")
+    res = await adapter.create_checkout(reference, order.amount, order.currency, f"Secupapper {body.plan_name}")
     return {"reference": reference, "status": "pending", "payment_url": res.get("payment_url")}
 
 

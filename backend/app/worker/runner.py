@@ -37,7 +37,7 @@ from app.redis_client import close_redis, dequeue_job
 from app.storage import delete_object, ensure_buckets, get_bytes, put_bytes
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
-logger = logging.getLogger("docusave.worker")
+logger = logging.getLogger("secupapper.worker")
 
 
 def _extract_text_sync(raw: bytes, ext: str) -> str:

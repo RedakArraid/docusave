@@ -1,7 +1,7 @@
 [project]
-name = "docusave-backend"
+name = "secupapper-backend"
 version = "2.0.0"
-description = "Docusave V2 — Coffre-fort documentaire modulaire"
+description = "Secupapper V2 — Coffre-fort documentaire modulaire"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115,<1",

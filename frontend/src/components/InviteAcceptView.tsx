@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Building2, CheckCircle2, Link2, ArrowRightLeft } from 'lucide-react';
 import { api } from '../lib/api';
 import type { UserProfile } from '../lib/types';
-import { DocusaveLogo } from './DocusaveLogo';
+import { SecupapperLogo } from './SecupapperLogo';
 
 interface InvitePreview {
   org_name: string;
@@ -112,7 +112,7 @@ export function InviteAcceptView({ token, onCompleted }: Props) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 space-y-6">
-        <DocusaveLogo
+        <SecupapperLogo
           size={30}
           variant="color"
           textClassName="text-slate-900 text-lg font-bold tracking-tight"
@@ -137,7 +137,7 @@ export function InviteAcceptView({ token, onCompleted }: Props) {
                 )}
               </div>
               <p className="text-xs text-slate-700">
-                Vous êtes invité(e) à relier votre espace Docusave pour recevoir automatiquement vos documents.
+                Vous êtes invité(e) à relier votre espace Secupapper pour recevoir automatiquement vos documents.
               </p>
               <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
                 <span>Code : <code className="font-mono font-bold text-indigo-900 bg-white px-1.5 py-0.5 rounded border border-indigo-200">{invite.invite_code}</code></span>

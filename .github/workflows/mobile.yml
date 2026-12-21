@@ -1,4 +1,4 @@
-name: Docusave mobile
+name: Secupapper mobile
 on:
   push:
     paths: ['mobile/**', '.github/workflows/mobile.yml']
@@ -57,7 +57,7 @@ jobs:
           ditto -c -k --keepParent build/ios/iphoneos/Runner.app unsigned.zip
       - uses: actions/upload-artifact@v6
         with:
-          name: docusave-${{ matrix.platform }}-test
+          name: secupapper-${{ matrix.platform }}-test
           if-no-files-found: error
           path: |
             mobile/build/app/outputs/flutter-apk/app-debug.apk

@@ -9,7 +9,7 @@ Analyse du point de vue d’un salarié qui change d’employeur, conserve des p
 | MyPeopleDoc | Les [conditions UKG](https://www.ukg.com/sites/default/files/2024-10/CGU_MYPEOPLEDOC_2024_OCTOBER_EN-GB_0.pdf) couvrent le classement, la consultation et le partage des documents RH et personnels. | Les conditions consultées prévoient une invitation employeur pour ouvrir un compte. Cela limite l’adoption individuelle avant le premier emploi compatible. |
 | Digiposte | L’[offre Basic](https://static.digiposte.fr/) associe 5 Go gratuits, collecte automatique, scanner mobile et partage par lien. | Le gain de temps dépend des organismes qu’il est possible de connecter. Le volume gratuit reste plafonné. |
 
-## Décisions pour Docusave
+## Décisions pour Secupapper
 
 | Besoin | Fonction disponible | Écart à combler |
 | --- | --- | --- |
@@ -19,4 +19,4 @@ Analyse du point de vue d’un salarié qui change d’employeur, conserve des p
 | Communiquer un justificatif | Lien révocable à usage unique et durée réglable. | Ajouter une vérification indépendante du destinataire. |
 | Conserver la maîtrise des données | Export ZIP, stockage S3 facultatif et manifestes signés. | Faire auditer la conservation et tester les volumes de production. |
 
-Docusave accepte des fichiers déjà téléchargés depuis ces services. Aucun accès automatique à un compte tiers ni aucune affiliation avec les éditeurs.
+Secupapper accepte des fichiers déjà téléchargés depuis ces services. Aucun accès automatique à un compte tiers ni aucune affiliation avec les éditeurs.

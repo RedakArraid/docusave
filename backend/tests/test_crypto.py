@@ -60,9 +60,9 @@ def test_totp_verify_and_replay_protection():
 
 def test_ed25519_sign_and_verify():
     signer = Ed25519Signer(os.urandom(32))
-    env = signer.sign_json({"account": "test@docusave.local", "docs": 3})
+    env = signer.sign_json({"account": "test@secupapper.local", "docs": 3})
     assert Ed25519Signer.verify_json(env, signer.public_key_hex)
-    tampered = {**env, "payload": {"account": "test@docusave.local", "docs": 999}}
+    tampered = {**env, "payload": {"account": "test@secupapper.local", "docs": 999}}
     assert not Ed25519Signer.verify_json(tampered, signer.public_key_hex)
 
 

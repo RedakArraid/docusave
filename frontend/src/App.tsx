@@ -33,7 +33,7 @@ import { AccountAuditView } from './components/AccountAuditView';
 import { AdminView, type AdminSection } from './components/AdminView';
 import { PublicShareView } from './components/PublicShareView';
 import { InviteAcceptView } from './components/InviteAcceptView';
-import { DocusaveMark } from './components/DocusaveLogo';
+import { SecupapperMark } from './components/SecupapperLogo';
 
 type AppTab =
   | 'home'
@@ -133,8 +133,8 @@ export default function App() {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-3 text-slate-400 text-sm">
-        <DocusaveMark size={32} variant="color" />
-        <span>Chargement de Docusave…</span>
+        <SecupapperMark size={32} variant="color" />
+        <span>Chargement de Secupapper…</span>
       </div>
     );
   }
@@ -234,8 +234,8 @@ export default function App() {
       >
         <div className="flex items-center justify-between px-2 mb-6">
           <div className="flex items-center gap-2.5 font-bold text-white">
-            <DocusaveMark size={30} variant="vibrant" className="shrink-0" />
-            <span className="text-lg font-bold tracking-tight text-white">Docusave</span>
+            <SecupapperMark size={30} variant="vibrant" className="shrink-0" />
+            <span className="text-lg font-bold tracking-tight text-white">Secupapper</span>
           </div>
           <button
             type="button"
@@ -342,7 +342,7 @@ export default function App() {
                 />
               </div>
             ) : (
-              <p className="text-sm font-semibold text-slate-700">Console d’administration Docusave</p>
+              <p className="text-sm font-semibold text-slate-700">Console d’administration Secupapper</p>
             )}
           </div>
 

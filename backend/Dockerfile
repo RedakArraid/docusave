@@ -36,15 +36,15 @@ RUN pip install --no-cache-dir --upgrade pip && \
       "prometheus-client>=0.21,<1" \
       "pytest>=8.3,<9" \
       "pytest-asyncio>=0.24,<1" \
-    && useradd --create-home --shell /bin/sh docusave
+    && useradd --create-home --shell /bin/sh secupapper
 
 COPY alembic.ini .
 COPY alembic ./alembic
 COPY app ./app
 COPY tests ./tests
 
-RUN chown -R docusave:docusave /srv
-USER docusave
+RUN chown -R secupapper:secupapper /srv
+USER secupapper
 
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

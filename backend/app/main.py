@@ -16,10 +16,10 @@ from app.redis_client import check_redis, close_redis
 from app.storage import check_storage, ensure_buckets
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
-logger = logging.getLogger("docusave.api")
+logger = logging.getLogger("secupapper.api")
 
-REQ_COUNT = Counter("docusave_http_requests_total", "HTTP requests", ["method", "status"])
-REQ_LATENCY = Histogram("docusave_http_request_duration_seconds", "HTTP request latency", ["method"])
+REQ_COUNT = Counter("secupapper_http_requests_total", "HTTP requests", ["method", "status"])
+REQ_LATENCY = Histogram("secupapper_http_request_duration_seconds", "HTTP request latency", ["method"])
 
 
 @asynccontextmanager
@@ -34,7 +34,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Docusave V2 API",
+    title="Secupapper API",
     version="2.0.0",
     docs_url="/api/docs",
     redoc_url="/api/redoc",

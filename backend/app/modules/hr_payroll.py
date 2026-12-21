@@ -41,7 +41,7 @@ _CODE_ALNUM = string.ascii_uppercase + string.digits
 def _generate_invite_code() -> str:
     digits = "".join(secrets.choice(string.digits) for _ in range(4))
     suffix = "".join(secrets.choice(_CODE_ALNUM) for _ in range(2))
-    return f"DS-{digits}-{suffix}"
+    return f"SP-{digits}-{suffix}"
 
 
 class OrgCreateRequest(BaseModel):

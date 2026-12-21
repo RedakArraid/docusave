@@ -1,4 +1,4 @@
-interface DocusaveMarkProps {
+interface SecupapperMarkProps {
   size?: number;
   variant?: 'color' | 'vibrant' | 'mono';
   className?: string;
@@ -13,11 +13,11 @@ const PALETTES = {
   mono: ['#FFFFFF', '#FFFFFF'],
 } as const;
 
-export function DocusaveMark({
+export function SecupapperMark({
   size = 32,
   variant = 'color',
   className = '',
-}: DocusaveMarkProps) {
+}: SecupapperMarkProps) {
   const [evenColor, oddColor] = PALETTES[variant];
 
   return (
@@ -41,23 +41,23 @@ export function DocusaveMark({
   );
 }
 
-interface DocusaveLogoProps {
+interface SecupapperLogoProps {
   size?: number;
   variant?: 'color' | 'vibrant' | 'mono';
   textClassName?: string;
   className?: string;
 }
 
-export function DocusaveLogo({
+export function SecupapperLogo({
   size = 32,
   variant = 'color',
   textClassName = 'text-slate-900 text-lg font-bold tracking-tight',
   className = '',
-}: DocusaveLogoProps) {
+}: SecupapperLogoProps) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <DocusaveMark size={size} variant={variant} className="shrink-0" />
-      <span className={textClassName}>Docusave</span>
+      <SecupapperMark size={size} variant={variant} className="shrink-0" />
+      <span className={textClassName}>Secupapper</span>
     </span>
   );
 }

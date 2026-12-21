@@ -15,7 +15,7 @@ async function tryRefresh(): Promise<boolean> {
     refreshing = fetch('/api/v1/auth/refresh', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json', 'X-Docusave': '1' },
+      headers: { 'Content-Type': 'application/json', 'X-Secupapper': '1' },
       body: JSON.stringify({}),
     })
       .then((res) => res.ok)
@@ -35,7 +35,7 @@ export async function api<T = unknown>(
   const method = (options.method || 'GET').toUpperCase();
   const headers = new Headers(options.headers);
   if (method !== 'GET' && method !== 'HEAD') {
-    headers.set('X-Docusave', '1');
+    headers.set('X-Secupapper', '1');
   }
   if (options.body && !(options.body instanceof FormData) && !(options.body instanceof Blob) && !(options.body instanceof ArrayBuffer) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');

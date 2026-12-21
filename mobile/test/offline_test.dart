@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
-import 'package:docusave/offline.dart';
+import 'package:secupapper/offline.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main(){

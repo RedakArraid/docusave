@@ -138,7 +138,7 @@ export function SharingView({ user }: { user: UserProfile }) {
         </form>
 
         <form onSubmit={handleSendDelivery} className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-          <h2 className="font-semibold text-slate-900 flex items-center gap-2"><Send className="w-4 h-4 text-teal-700" /> Envoyer à un autre coffre Docusave</h2>
+          <h2 className="font-semibold text-slate-900 flex items-center gap-2"><Send className="w-4 h-4 text-teal-700" /> Envoyer à un autre coffre Secupapper</h2>
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">Document</label>
             <select value={docId} onChange={(e) => setDocId(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">

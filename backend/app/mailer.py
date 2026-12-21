@@ -7,7 +7,7 @@ import aiosmtplib
 
 from app.config import get_settings
 
-logger = logging.getLogger("docusave.mailer")
+logger = logging.getLogger("secupapper.mailer")
 
 
 def _email_brand_header() -> str:
@@ -24,7 +24,7 @@ def _email_brand_header() -> str:
     return (
         "<div style='display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #e2e8f0'>"
         f"{svg}"
-        "<span style='color:#0f172a;font-size:18px;font-weight:700;letter-spacing:-0.02em'>Docusave</span>"
+        "<span style='color:#0f172a;font-size:18px;font-weight:700;letter-spacing:-0.02em'>Secupapper</span>"
         "</div>"
     )
 
@@ -54,10 +54,10 @@ async def send_email(to_email: str, subject: str, html_body: str, text_body: str
 
 async def send_verification_email(to_email: str, token: str) -> bool:
     url = f"{get_settings().public_url.rstrip('/')}/?verify={token}"
-    subject = "Vérifiez votre adresse e-mail — Docusave"
+    subject = "Vérifiez votre adresse e-mail — Secupapper"
     text = (
         f"Bonjour,\n\n"
-        f"Confirmez votre adresse e-mail sur Docusave avec ce jeton ou ce lien :\n"
+        f"Confirmez votre adresse e-mail sur Secupapper avec ce jeton ou ce lien :\n"
         f"{url}\n\n"
         f"Jeton : {token}\n\n"
         f"Si vous n'êtes pas à l'origine de cette demande, ignorez ce message."
@@ -65,7 +65,7 @@ async def send_verification_email(to_email: str, token: str) -> bool:
     html = (
         f"<div style='font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px'>"
         f"{_email_brand_header()}"
-        f"<h2 style='color:#0f172a'>Bienvenue sur Docusave</h2>"
+        f"<h2 style='color:#0f172a'>Bienvenue sur Secupapper</h2>"
         f"<p style='color:#334155'>Confirmez votre adresse e-mail pour activer toutes les fonctions de votre coffre-fort.</p>"
         f"<p style='margin:24px 0'><a href='{url}' style='background:#0f766e;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600'>Confirmer mon e-mail</a></p>"
         f"<p style='color:#64748b;font-size:13px'>Jeton de vérification : <code>{token}</code></p>"
@@ -76,10 +76,10 @@ async def send_verification_email(to_email: str, token: str) -> bool:
 
 async def send_delivery_notification(to_email: str, doc_name: str, org_name: str) -> bool:
     url = get_settings().public_url.rstrip("/")
-    subject = f"Nouveau document reçu de {org_name} — Docusave"
+    subject = f"Nouveau document reçu de {org_name} — Secupapper"
     text = (
         f"Bonjour,\n\n"
-        f"Un nouveau document « {doc_name} » a été déposé dans votre coffre-fort Docusave par {org_name}.\n"
+        f"Un nouveau document « {doc_name} » a été déposé dans votre coffre-fort Secupapper par {org_name}.\n"
         f"Consultez-le sur : {url}\n"
     )
     html = (
@@ -102,19 +102,19 @@ async def send_org_invite_email(
 ) -> bool:
     url = f"{get_settings().public_url.rstrip('/')}/invite/{invite_token}"
     greeting = f"Bonjour {employee_name}," if employee_name.strip() else "Bonjour,"
-    subject = f"{org_name} vous invite sur Docusave (code {invite_code})"
+    subject = f"{org_name} vous invite sur Secupapper (code {invite_code})"
     text = (
         f"{greeting}\n\n"
-        f"{org_name} vous invite à relier votre coffre-fort Docusave pour recevoir automatiquement "
+        f"{org_name} vous invite à relier votre coffre-fort Secupapper pour recevoir automatiquement "
         f"vos bulletins de paie et documents RH.\n\n"
         f"Lien direct d'invitation :\n{url}\n\n"
         f"Code d'invitation : {invite_code}\n\n"
-        f"Si vous avez déjà un compte Docusave, vous pouvez aussi saisir ce code dans l'onglet Réceptions.\n"
+        f"Si vous avez déjà un compte Secupapper, vous pouvez aussi saisir ce code dans l'onglet Réceptions.\n"
     )
     html = (
         f"<div style='font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px'>"
         f"{_email_brand_header()}"
-        f"<h2 style='color:#0f172a'>{org_name} vous invite sur Docusave</h2>"
+        f"<h2 style='color:#0f172a'>{org_name} vous invite sur Secupapper</h2>"
         f"<p style='color:#334155'>{greeting}</p>"
         f"<p style='color:#334155'>Reliez votre espace personnel à <strong>{org_name}</strong> pour recevoir automatiquement vos bulletins de paie et documents RH.</p>"
         f"<p style='margin:24px 0'><a href='{url}' style='background:#4338ca;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600'>Accepter et relier mon compte</a></p>"

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:docusave/client.dart';
-import 'package:docusave/main.dart';
+import 'package:secupapper/client.dart';
+import 'package:secupapper/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -39,7 +39,7 @@ void main() {
   });
 
   testWidgets('Création de compte en français', (tester) async {
-    await tester.pumpWidget(const Docusave());
+    await tester.pumpWidget(const Secupapper());
     await tester.pumpAndSettle();
     expect(find.text('Se connecter'), findsOneWidget);
     await tester.ensureVisible(find.text('Créer un compte'));

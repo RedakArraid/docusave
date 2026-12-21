@@ -1,5 +1,5 @@
-name: docusave
-description: Coffre documentaire mobile Docusave
+name: secupapper
+description: Coffre documentaire mobile Secupapper
 publish_to: none
 version: 0.4.0+4
 environment:

@@ -53,7 +53,7 @@ class OfflineVault {
       }catch(_){throw const Problem('Phrase locale incorrecte ou coffre endommagé.');}
     }else{
       await dir.create(recursive:true);
-      await marker.writeAsBytes(await sealOffline(key,tag,utf8.encode('Docusave')),flush:true);
+      await marker.writeAsBytes(await sealOffline(key,tag,utf8.encode('Secupapper')),flush:true);
     }
     return OfflineVault(dir,key);
   }

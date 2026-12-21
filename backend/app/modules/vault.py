@@ -690,5 +690,5 @@ async def download_export(job_id: uuid.UUID, user: User = Depends(get_current_us
     return Response(
         content=data,
         media_type="application/zip",
-        headers={"Content-Disposition": "attachment; filename=\"docusave-export.zip\""},
+        headers={"Content-Disposition": "attachment; filename=\"secupapper-export.zip\""},
     )
