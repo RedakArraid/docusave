@@ -402,9 +402,9 @@ export function VaultView({
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {user.pending_acks > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-100 border border-teal-300 text-teal-900 text-[11px] font-semibold">
                   <Inbox className="w-3.5 h-3.5" />
-                  {user.pending_acks} bulletin{user.pending_acks > 1 ? 's' : ''} reçu{user.pending_acks > 1 ? 's' : ''} à confirmer
+                  {user.pending_acks} nouveau{user.pending_acks > 1 ? 'x' : ''} document{user.pending_acks > 1 ? 's' : ''} reçu{user.pending_acks > 1 ? 's' : ''}
                 </span>
               )}
               <button

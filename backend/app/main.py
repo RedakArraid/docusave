@@ -11,7 +11,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_
 
 from app.config import get_settings
 from app.db import check_db
-from app.modules import audit, auth, billing, collection, hr_payroll, sharing, vault
+from app.modules import admin, audit, auth, billing, collection, hr_payroll, sharing, vault
 from app.redis_client import check_redis, close_redis
 from app.storage import check_storage, ensure_buckets
 
@@ -107,3 +107,4 @@ app.include_router(hr_payroll.router)
 app.include_router(billing.router)
 app.include_router(collection.router)
 app.include_router(audit.router)
+app.include_router(admin.router)

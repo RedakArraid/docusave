@@ -18,6 +18,7 @@ from app.db import get_db
 from app.deps import client_ip, get_current_user, get_keyring
 from app.markets import quota_bytes_for_plan
 from app.models import (
+    Delivery,
     Document,
     ExportJob,
     Folder,
@@ -536,6 +537,17 @@ async def download_document(
     if not doc:
         raise HTTPException(status_code=404, detail="Document introuvable")
     raw = await decrypt_document_bytes(doc)
+    # Auto-record first consultation/download on received deliveries (no manual ack needed)
+    if doc.delivery_id:
+        await db.execute(
+            update(Delivery)
+            .where(
+                Delivery.id == doc.delivery_id,
+                Delivery.recipient_user_id == user.id,
+                Delivery.acknowledged_at.is_(None),
+            )
+            .values(acknowledged_at=utcnow())
+        )
     disposition = "inline" if preview else "attachment"
     safe_filename = quote(f"{doc.name}.{doc.ext}")
     await record_audit(

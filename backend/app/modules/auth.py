@@ -279,6 +279,7 @@ async def register(
     if existing:
         raise HTTPException(status_code=409, detail="Cette adresse e-mail est déjà utilisée.")
 
+    admin_list = {e.strip().lower() for e in get_settings().admin_emails.split(",") if e.strip()}
     user = User(
         email=email,
         password_hash=hash_password(body.password),
@@ -286,6 +287,7 @@ async def register(
         phone=phone_norm,
         market_code=market_code,
         account_type=body.account_type,
+        is_admin=email in admin_list,
         reception_code=generate_opaque_token(16),
     )
     db.add(user)

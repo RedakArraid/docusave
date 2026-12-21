@@ -298,7 +298,7 @@ export function HrOrgView({ onRefreshUser }: { onRefreshUser: () => void }) {
         </div>
         <div className="bg-white rounded-xl border border-slate-200 p-4">
           <p className="text-[11px] font-medium text-slate-500 flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" /> Accusés reçus
+            <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" /> Bulletins consultés
           </p>
           <p className="text-2xl font-bold text-slate-900 mt-1">{totalAcks}</p>
         </div>
@@ -392,7 +392,7 @@ export function HrOrgView({ onRefreshUser }: { onRefreshUser: () => void }) {
                   <th className="py-2 text-left font-medium">Salarié</th>
                   <th className="py-2 text-left font-medium">Document</th>
                   <th className="py-2 text-left font-medium">Envoyé le</th>
-                  <th className="py-2 text-right font-medium">Accusé</th>
+                  <th className="py-2 text-right font-medium">Statut</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -404,11 +404,11 @@ export function HrOrgView({ onRefreshUser }: { onRefreshUser: () => void }) {
                     <td className="py-2.5 text-right">
                       {d.acknowledged_at ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium">
-                          <CheckCircle2 className="w-3 h-3" /> Confirmé ({formatDate(d.acknowledged_at)})
+                          <CheckCircle2 className="w-3 h-3" /> Consulté ({formatDate(d.acknowledged_at)})
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">
-                          <Clock className="w-3 h-3" /> En attente
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-medium">
+                          <Clock className="w-3 h-3" /> Livré
                         </span>
                       )}
                     </td>

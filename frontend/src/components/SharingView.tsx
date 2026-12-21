@@ -183,9 +183,9 @@ export function SharingView({ user }: { user: UserProfile }) {
                 <p className="text-slate-500">De : {d.sender_label} · {formatDate(d.created_at)}</p>
               </div>
               {d.acknowledged_at ? (
-                <span className="text-emerald-700 inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Confirmé</span>
+                <span className="text-emerald-700 inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Consulté</span>
               ) : (
-                <button onClick={() => handleAck(d.id)} className="px-2.5 py-1 rounded bg-teal-50 text-teal-800 font-medium">Confirmer</button>
+                <span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 font-medium">Livré</span>
               )}
             </div>
           ))}
@@ -198,8 +198,8 @@ export function SharingView({ user }: { user: UserProfile }) {
                 <p className="font-medium">{d.document_name}</p>
                 <p className="text-slate-500">{formatDate(d.created_at)}</p>
               </div>
-              <span className={d.acknowledged_at ? 'text-emerald-700' : 'text-slate-400'}>
-                {d.acknowledged_at ? 'Accusé reçu' : 'En attente'}
+              <span className={d.acknowledged_at ? 'text-emerald-700' : 'text-slate-500'}>
+                {d.acknowledged_at ? 'Consulté' : 'Livré'}
               </span>
             </div>
           ))}

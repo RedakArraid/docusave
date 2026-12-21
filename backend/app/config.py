@@ -77,6 +77,7 @@ class Settings(BaseSettings):
     max_upload_mb: int = 25
     chunk_size_bytes: int = 1024 * 1024  # 1 MB
     default_quota_mb: int = 500
+    admin_emails: str = ""
 
     # External providers (optional)
     twilio_account_sid: str = ""

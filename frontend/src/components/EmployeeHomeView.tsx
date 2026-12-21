@@ -148,7 +148,10 @@ export function EmployeeHomeView({ user, onRefreshUser, onOpenFolder, onViewAllD
             Mon coffre documentaire
           </h1>
           <p className="text-sm text-slate-600">
-            {totalDocs} document{totalDocs > 1 ? 's' : ''} · {user.pending_acks} réception{user.pending_acks > 1 ? 's' : ''} à confirmer
+            {totalDocs} document{totalDocs > 1 ? 's' : ''} ·{' '}
+            {user.pending_acks > 0
+              ? `${user.pending_acks} nouveau${user.pending_acks > 1 ? 'x' : ''} document${user.pending_acks > 1 ? 's' : ''} reçu${user.pending_acks > 1 ? 's' : ''}`
+              : 'Tous les documents reçus ont été consultés'}
           </p>
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <button
