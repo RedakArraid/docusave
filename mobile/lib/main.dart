@@ -5,6 +5,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'client.dart';
+import 'offline.dart';
+import 'package:cunning_document_scanner/cunning_document_scanner.dart';
 
 void main() => runApp(const Docusave());
 
@@ -13,7 +15,7 @@ class Docusave extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title:'Docusave', debugShowCheckedModeBanner:false,
-    locale:const Locale('fr','CI'),supportedLocales:const [Locale('fr','CI')],
+    locale:const Locale('fr'),supportedLocales:const [Locale('fr')],
     localizationsDelegates:GlobalMaterialLocalizations.delegates,
     theme:ThemeData(useMaterial3:true,colorSchemeSeed:const Color(0xff007564),
       scaffoldBackgroundColor:const Color(0xfff5f8fa),
@@ -32,6 +34,7 @@ class Vault extends StatefulWidget {
 class _VaultState extends State<Vault> {
   final host=TextEditingController(text:const String.fromEnvironment('DOCUSAVE_URL'));
   final email=TextEditingController(), password=TextEditingController(), otp=TextEditingController();
+  final sms=TextEditingController();
   final search=TextEditingController();
   VaultApi? api;
   Json? profile;
@@ -43,7 +46,7 @@ class _VaultState extends State<Vault> {
   @override
   void dispose(){
     api?.close();
-    for(final c in [host,email,password,otp,search]){c.dispose();}
+    for(final c in [host,email,password,otp,search,sms]){c.dispose();}
     super.dispose();
   }
 
@@ -58,7 +61,7 @@ class _VaultState extends State<Vault> {
     profile=null;
     tab=0;
     register=false;
-    password.clear();otp.clear();search.clear();
+    password.clear();otp.clear();sms.clear();search.clear();
   }
 
   Future<void> run(Future<void> Function() task) async {
@@ -83,13 +86,49 @@ class _VaultState extends State<Vault> {
     profile=await api!.call('mobile') as Json;
   }
 
+  Future<void> requestSms()async{
+    final client=VaultApi(serverOrigin(host.text));
+    try{
+      await client.call('sms',data:{'phone':email.text.trim()});
+      notify('Vérifiez vos SMS.');
+    }finally{client.close();}
+  }
+
+  Future<void> offline([Json? doc])async{
+    final origin=serverOrigin(host.text);
+    if(email.text.trim().isEmpty)throw const Problem('Saisissez votre identifiant et votre serveur.');
+    final phrase=await askPhrase(context);
+    if(phrase==null||!mounted)return;
+    final vault=await OfflineVault.unlock(origin,email.text,phrase,create:doc!=null);
+    if(doc!=null){
+      final bytes=await api!.call('file/${doc["id"]}',binary:true) as Uint8List;
+      await vault.save(doc,bytes);
+      notify('Copie chiffrée enregistrée sur cet appareil.');
+    }else if(mounted){
+      await Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>OfflineScreen(vault)));
+    }
+  }
+
+  Future<void> scan()async{
+    final result=await CunningDocumentScanner.scanDocuments(noOfPages:5,asPdf:true);
+    final path=result?.pdf;
+    if(path==null)return;
+    final file=File(path);
+    try{
+      if(await file.length()>maxBytes)throw const Problem('PDF trop volumineux. Scannez moins de pages.');
+      if((result?.discardedPages??0)>0)throw const Problem('Trop de pages. Recommencez avec cinq pages au maximum.');
+      pending=ImportItem('Scan ${DateTime.now().millisecondsSinceEpoch}',category,await file.readAsBytes());
+    }finally{if(await file.exists())await file.delete();}
+    await send();
+  }
+
   Future<void> login()async{
     if(password.text.length<12)throw const Problem('Mot de passe de 12 caractères minimum.');
     api?.close();
     api=VaultApi(serverOrigin(host.text));
     await api!.call(register?'auth/register':'auth/login',data:{
-      'email':email.text.trim(),'password':password.text,'otp':otp.text.trim()});
-    password.clear();otp.clear();register=false;
+      'email':email.text.trim(),'password':password.text,'otp':otp.text.trim(),'sms':sms.text.trim()});
+    password.clear();otp.clear();sms.clear();register=false;
     await refresh();
   }
 
@@ -133,6 +172,7 @@ class _VaultState extends State<Vault> {
       builder:(ctx)=>SafeArea(child:ListView(shrinkWrap:true,children:[
         ListTile(title:Text(d['name']),subtitle:Text('${d["source"]} · ${d["cat"]}')),
         for(final item in <String,String>{
+          'offline':'Conserver une copie chiffrée hors ligne',
           'save':'Enregistrer une copie non chiffrée',
           'favorite':d['favorite']==1?'Retirer des favoris':'Ajouter aux favoris',
           if(d['delivery']!=null&&d['ack']==0)'ack':'Confirmer la réception',
@@ -143,6 +183,7 @@ class _VaultState extends State<Vault> {
     if(action==null)return;
     await run(()async{
       final id=d['id'];
+      if(action=='offline'){await offline(d);return;}
       if(action=='save'){
         final bytes=await api!.call('file/$id',binary:true) as Uint8List;
         await FilePicker.platform.saveFile(fileName:'${d["name"]}.${d["ext"]}',bytes:bytes);
@@ -165,19 +206,25 @@ class _VaultState extends State<Vault> {
           decoration:const InputDecoration(labelText:'Serveur HTTPS',hintText:'https://votre-serveur')),
         const Padding(padding:EdgeInsets.symmetric(vertical:10),child:Text('Vérifiez l’adresse fournie par votre organisation avant de saisir vos identifiants.')),
         TextField(controller:email,keyboardType:TextInputType.emailAddress,autocorrect:false,
-          decoration:const InputDecoration(labelText:'Adresse e-mail')),
+          decoration:const InputDecoration(labelText:'E-mail ou téléphone international')),
         const SizedBox(height:12),
         TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'Mot de passe · 12 caractères minimum')),
+        if(register)...[
+          TextButton(onPressed:()=>run(requestSms),child:const Text('Recevoir un code SMS pour le téléphone')),
+          TextField(controller:sms,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Code SMS si inscription par téléphone')),
+        ],
         if(!register)...[
           const SizedBox(height:12),
           TextField(controller:otp,autocorrect:false,decoration:const InputDecoration(labelText:'Code MFA ou de secours si activé')),
         ],
         const SizedBox(height:18),
         FilledButton(onPressed:()=>run(login),child:Text(register?'Créer mon compte':'Se connecter')),
+        if(!register)TextButton.icon(onPressed:()=>run(()=>offline()),icon:const Icon(Icons.lock_outline),label:const Text('Mes copies hors connexion')),
         TextButton(onPressed:()=>setState(()=>register=!register),child:Text(register?'J’ai un compte':'Créer un compte')),
       ]))));
 
   Widget collection(Json p)=>ListView(padding:const EdgeInsets.all(18),children:[
+    OutlinedButton(onPressed:()=>run(()=>offline()),child:const Text('Mes copies hors connexion')),
     Text(p['email'],style:Theme.of(context).textTheme.titleLarge),
     const SizedBox(height:12),
     ListTile(tileColor:Colors.white,title:const Text('Mon code de réception'),
@@ -220,6 +267,7 @@ class _VaultState extends State<Vault> {
             items:[for(final cat in p['categories'])DropdownMenuItem<String>(value:cat,child:Text('Importer dans · $cat'))],
             onChanged:(v)=>setState(()=>category=v!)),
           if(pending==null)Wrap(spacing:8,children:[
+            FilledButton.icon(onPressed:()=>run(scan),icon:const Icon(Icons.document_scanner),label:const Text('Scanner un PDF')),
             FilledButton.icon(onPressed:()=>run(()=>pick(false)),icon:const Icon(Icons.upload_file),label:const Text('Fichier')),
             OutlinedButton.icon(onPressed:()=>run(()=>pick(true)),icon:const Icon(Icons.camera_alt_outlined),label:const Text('Photo')),
           ])else Card(child:Column(children:[
