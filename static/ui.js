@@ -1,6 +1,10 @@
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const paths={
+ family:'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21v-2a7 6 0 0 1 14 0v2M18 5a4 4 0 0 1 0 7M20 15l2 5',
+ orders:'M3 5h18v14H3zM3 10h18M6 15h4',
+ partners:'M2 21h20M4 17V9m5 8V9m6 8V9m5 8V9M2 7l10-5 10 5Z',
+ admin:'M3 21V10h4v11zM10 21V3h4v18zM17 21V7h4v14z',
  collect:'M3 11a9 9 0 0 1 16-5l2 3M21 3v6h-6M21 13A9 9 0 0 1 5 18l-2-3M3 21v-6h6',
  employer:'M3 21V4h12v17M15 10h6v11H2M7 8h4M7 12h4M7 16h4',
  shield:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6',
@@ -17,11 +21,11 @@ const paths={
 }
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
 const brand=`<div class="brand">${icon('shield')}Docusave</div>`
-const nav={home:'Vue d’ensemble',folder:'Mes documents',inbox:'Réceptions',star:'Favoris',collect:'Collecte automatique',share:'Partages et envois',shield:'Signatures et archives',employer:'Portail employeur',clock:'Activité',trash:'Corbeille',user:'Mon compte'}
+const nav={home:'Vue d’ensemble',folder:'Mes documents',inbox:'Réceptions',star:'Favoris',collect:'Collecte automatique',share:'Partages et envois',shield:'Signatures et archives',employer:'Portail employeur',family:'Famille',partners:'Organismes',orders:'Abonnements',admin:'Administration',clock:'Activité',trash:'Corbeille',user:'Mon compte'}
 const btn=(a,t,c='',k='',title='')=>`<button type="button" class="${c}" data-action="${a}" ${title?`aria-label="${title}" title="${title}"`:''}>${k?icon(k):''}${t}</button>`
 const add=btn('upload','Ajouter un document','primary','plus')
-const date=t=>new Date(t*1000).toLocaleDateString(state?.market==='CI'?'fr-CI':'fr-FR',{timeZone:state?.market==='CI'?'Africa/Abidjan':undefined,day:'numeric',month:'short',year:'numeric'})
-const stamp=t=>new Date(t*1000).toLocaleString(state?.market==='CI'?'fr-CI':'fr-FR',{timeZone:state?.market==='CI'?'Africa/Abidjan':undefined})
+const date=t=>new Date(t*1000).toLocaleDateString(state?.country.locale||'fr-FR',{timeZone:state?.country.timezone,day:'numeric',month:'short',year:'numeric'})
+const stamp=t=>new Date(t*1000).toLocaleString(state?.country.locale||'fr-FR',{timeZone:state?.country.timezone})
 const size=n=>n<1048576?Math.ceil(n/1024)+' Ko':(n/1048576).toFixed(1)+' Mo'
 const options=(items,v)=>items.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')
 let state,page='home',category='',query='',sort='Plus récents',timer
@@ -59,7 +63,8 @@ function landing(body){
 function auth(register=false){
  state=null;ocrHits=[];plannedBatch=null;page='home';query=category=''
  landing(`<h1>${register?'Créer mon espace':'Bon retour'}</h1><p>${register?'Aucune invitation employeur nécessaire.':'Connectez-vous à votre espace personnel.'}</p>
- <form data-form="${register?'register':'login'}"><label>Adresse e-mail<input name="email" type="email" required autocomplete="email"></label>
+ <form data-form="${register?'register':'login'}"><label>${config.country.prefix?'E-mail ou téléphone ('+esc(config.country.prefix)+')':'Adresse e-mail'}<input name="email" required autocomplete="username"></label>
+ ${register&&config.sms?btn('sms','Recevoir le code SMS')+'<label>Code SMS si inscription par téléphone<input name="sms" inputmode="numeric" autocomplete="one-time-code"></label>':''}
  <label>Mot de passe<input name="password" type="password" minlength="12" maxlength="256" required autocomplete="${register?'new':'current'}-password"></label>
  <small>12 caractères minimum. ${register?'Vérifiez votre adresse pour permettre la récupération du compte.':''}</small>
  ${register?'':otpField(true)}
@@ -70,7 +75,7 @@ function auth(register=false){
 async function refresh(){
  state=await api('state')
  const used=state.docs.reduce((a,b)=>a+b.size,0)
- app.innerHTML=`<aside>${btn('menu','Fermer','mobile','close')}${brand}${Object.entries(nav).filter(([k])=>k!=='employer'||state.pro.allowed).map(([k,t])=>btn('nav:'+k,t,page===k?'active':'',k)).join('')}
+ app.innerHTML=`<aside>${btn('menu','Fermer','mobile','close')}${brand}${Object.entries(nav).filter(([k])=>(k!=='employer'||state.pro.allowed)&&(k!=='admin'||state.launch.admin)).map(([k,t])=>btn('nav:'+k,t,page===k?'active':'',k)).join('')}
  <div class="spacer"></div><section><small>Stockage utilisé</small><progress max="${state.quota}" value="${used}"></progress><small>${size(used)} sur ${size(state.quota)}</small></section>
  ${btn('logout','Déconnexion','','logout')}</aside>
  <div class="workspace"><header>${btn('menu','','mobile','menu','Menu')}<input type="search" aria-label="Rechercher" id="search" placeholder="Rechercher un document, un émetteur…" value="${esc(query)}">
@@ -87,11 +92,12 @@ function render(){
  const target=$('.wrap')
  document.querySelectorAll('aside button').forEach(b=>b.classList.toggle('active',b.dataset.action==='nav:'+page))
  target.innerHTML=`<div class="bar"><h1>${nav[page]}</h1>${page==='folder'?add:''}</div>`
+ if(['family','orders','admin','partners'].includes(page)){launchPage(target,page);return}
  if(page==='collect'){collectionPage(target);return}
  if(page==='shield'||page==='employer'){target.innerHTML+=businessPage();return}
  if(page==='home'){
   const soon=active.filter(d=>d.due&&Date.parse(d.due)<=Date.now()+30*86400000)
-  target.innerHTML=`<div class="hero"><div><div class="tag">Mon espace personnel${state.market==='CI'?' · Côte d’Ivoire':''}</div><h1>Mon coffre documentaire</h1>
+  target.innerHTML=`<div class="hero"><div><div class="tag">Mon espace personnel${state.country.label?' · '+esc(state.country.label):''}</div><h1>Mon coffre documentaire</h1>
   <p>${active.length} document(s) · ${pending} réception(s) à confirmer</p>${add}</div><img src="/vault.svg" alt=""></div>
   <h2>Mes dossiers</h2><div class="tiles">${categories.map((c,i)=>`<button data-action="cat:${i}"><span class="folder">${icon('folder')}</span>${c}<small>${active.filter(d=>d.cat===c).length} document(s)</small></button>`).join('')}</div>
   ${soon.length?'<h2>Échéances passées ou dans les 30 jours</h2>'+panel(soon.map(row).join('')):''}
@@ -152,12 +158,13 @@ function view(d){
  ${d.payroll?'<p>Portail employeur · envoi par un compte employeur habilité.</p>':d.delivery?'<p>Copie reçue · identité de l’expéditeur non vérifiée. La confirmation vaut accusé de réception uniquement.</p>':''}
  <div class="actions"><a class="primary" href="${url}">Télécharger</a>
  ${d.trash?b('restore','Restaurer')+b('delete','Supprimer définitivement','danger'):
- (d.delivery&&!d.ack?b('ack','Confirmer la réception'):'')+b('edit','Modifier')+b('share','Créer un lien')+b('send','Envoyer une copie')+extraButtons(d,b)+b('trash','Corbeille','danger')}</div>`)
+ (d.delivery&&!d.ack?b('ack','Confirmer la réception'):'')+b('edit','Modifier')+b('share','Créer un lien')+b('send','Envoyer une copie')+extraButtons(d,b)+(state.launch.jin&&d.ext==='pdf'?b('jin','Analyser avec JIN'):'')+b('trash','Corbeille','danger')}</div>`)
 }
 async function act(key){
  const [a,i]=key.split(':')
  const d=state?.docs.find(x=>x.id===Number(i))
  if(a==='close')return modal.close()
+ if(await launchAction(key,d))return
  if(await sourceAction(a,i))return
  if(await proAction(a,i,d))return
  if(a==='menu')return $('aside').classList.toggle('open')
@@ -175,7 +182,7 @@ async function act(key){
   const remove=a==='remove'
   return popup(remove?'Supprimer mon compte':'Modifier mon mot de passe',form(a,
    '<label>Mot de passe actuel<input name="current" type="password" autocomplete="current-password" required></label>'+
-   (state.pro.mfa?otpField():'')+(remove?'<p>Suppression définitive de votre espace et de vos liens. Les copies et traces d’envoi chez vos correspondants seront conservées.</p><label>Recopiez votre adresse e-mail<input type="email" name="confirm" required></label>':
+   (state.pro.mfa?otpField():'')+(remove?'<p>Suppression définitive de votre espace et de vos liens. Les copies et traces d’envoi chez vos correspondants seront conservées.</p><label>Recopiez votre identifiant<input type="text" name="confirm" required></label>':
    '<label>Nouveau mot de passe<input name="new" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>'),
    remove?'Supprimer définitivement':'Modifier et me déconnecter'))
  }
@@ -214,6 +221,7 @@ document.addEventListener('submit',async e=>{
    const result=await api('collectors',{...data,consent:data.consent==='on'})
    showCredential(result.value);render();return
   }
+  if(await launchSubmit(a,i,data))return
   if(await proSubmit(a,i,data))return
   if(a==='password'||a==='remove'){
    await api('account/'+a,data)
@@ -245,6 +253,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('aside')?.classLis
 window.addEventListener('hashchange',()=>location.reload())
 if(location.hash)landing(`<h1>Document partagé</h1><p>Le lien est valable une seule fois. Vérifiez l’origine du document avant de l’ouvrir.</p>${btn('redeem','Télécharger','primary','down')}`)
 else {
+ if(new URLSearchParams(location.search).has('payment')){page='orders';history.replaceState(null,'','/')}
  if(location.search==='?identity=return'){page='user';history.replaceState(null,'','/')}
- refresh().catch(err=>{if(!$('.auth'))notice(err.message)})
+ api('country').then(r=>config=r).catch(()=>{}).finally(()=>refresh().catch(err=>{if(!$('.auth'))notice(err.message)}))
 }

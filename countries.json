@@ -1,0 +1,21 @@
+{
+  "CI": {
+    "label": "Côte d’Ivoire", "locale": "fr-CI", "timezone": "Africa/Abidjan",
+    "prefix": "+225", "mobile": "0[157][0-9]{8}", "currency": "XOF",
+    "categories": ["Factures","Scolarité","Assurances","Cotisations"],
+    "wallets": ["Wave","Orange Money","MTN MoMo","Moov Money"],
+    "sms": "twilio", "checkout": "cinetpay",
+    "plans": {"Plus": [500,10240], "Premium": [1500,51200], "Famille": [2500,102400]}
+  },
+  "SN": {
+    "label": "Sénégal", "locale": "fr-SN", "timezone": "Africa/Dakar",
+    "prefix": "+221", "mobile": "7[0-9]{8}", "currency": "XOF",
+    "categories": ["Factures","Scolarité","Assurances","Cotisations"],
+    "wallets": [], "sms": null, "checkout": null, "plans": {}
+  },
+  "DEFAULT": {
+    "label": "", "locale": "fr-FR", "timezone": "UTC", "prefix": "",
+    "mobile": "(?!)", "currency": "", "categories": [],
+    "wallets": [], "sms": null, "checkout": null, "plans": {}
+  }
+}

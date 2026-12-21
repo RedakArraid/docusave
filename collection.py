@@ -16,7 +16,7 @@ from fastapi import Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 
 from core import (app, categories, check, clean, database, detect_format, digest, limit,
-                  log, market, now, put, quota, user)
+                  log, market, capacity, now, put, quota, user)
 
 with database() as db:
     db.executescript("""
@@ -60,7 +60,7 @@ def mobile(u=Depends(user)):
             LEFT JOIN deliveries ON ref=delivery WHERE uid=? AND trash=0 ORDER BY id DESC""",(uid,))]
         used=db.execute("SELECT coalesce(sum(size),0) FROM docs WHERE uid=?",(uid,)).fetchone()[0]
         return dict(market=market,email=u["email"],code=u["code"],categories=categories,
-                    docs=docs,used=used,quota=quota,collectors=sources(db,uid))
+                    docs=docs,used=used,quota=capacity(db,uid),collectors=sources(db,uid))
 
 
 @app.get("/api/collectors")

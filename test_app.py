@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
 # Les tests ne doivent jamais utiliser les connecteurs réels de la machine.
-for key in ("COLLECT_IMAP_HOST","COLLECT_DOMAIN","S3_BUCKET","ARCHIVE_BUCKET","DROPBOX_SIGN_KEY","SIGN_LIVE","STRIPE_SECRET_KEY","SMTP_HOST","EMPLOYERS","DOCUSAVE_HTTPS","QUOTA_MB","RETENTION_DAYS","OCR_LANG"):
+for key in ("ADMIN_EMAILS","COUNTRY_CONFIG","JIN_EXTRACT_TOKEN","TWILIO_AUTH_TOKEN","CINETPAY_API_KEY","COLLECT_IMAP_HOST","COLLECT_DOMAIN","S3_BUCKET","ARCHIVE_BUCKET","DROPBOX_SIGN_KEY","SIGN_LIVE","STRIPE_SECRET_KEY","SMTP_HOST","EMPLOYERS","DOCUSAVE_HTTPS","QUOTA_MB","RETENTION_DAYS","OCR_LANG"):
     os.environ.pop(key,None)
 
 tmp = tempfile.TemporaryDirectory(dir=".")

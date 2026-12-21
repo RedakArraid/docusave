@@ -16,6 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 
 import providers
 import security
+from markets import capacity
 from core import app, database, now, cipher, check, user, log, digest, password, owned, read, put, clean, root, quota
 
 keyfile = root/"proof.key"
@@ -95,6 +96,7 @@ def mail_task(email,kind,token):
 @app.post("/api/email/{action}")
 def verify(action:str,data:dict,tasks:BackgroundTasks,u=Depends(user)):
     uid=u["id"]
+    check("@" in u["email"],"Ce compte utilise le téléphone")
     throttle("email/"+str(uid),6)
     with database() as db:
         if action=="request":
@@ -227,7 +229,7 @@ def batch(data:dict,u=Depends(user)):
                   f"Ligne {index} : destinataire non vérifié, incompatible ou répété")
             used,duplicate=db.execute("SELECT coalesce(sum(size),0),max(hash=?) FROM docs WHERE uid=?",
                                       (d["hash"],target["id"])).fetchone()
-            check(not duplicate and used+d["size"]<=quota,f"Ligne {index} : doublon ou espace insuffisant",409)
+            check(not duplicate and used+d["size"]<=capacity(db,target["id"]),f"Ligne {index} : doublon ou espace insuffisant",409)
             docs.add(d["id"])
             targets.add(target["id"])
             plan.append((d,target))

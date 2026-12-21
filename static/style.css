@@ -19,3 +19,8 @@ aside .brand{margin-bottom:20px}
 @media(max-width:530px){.panel .row{flex-wrap:wrap}.panel .row .title{min-width:100px}}
 .accept{display:flex;align-items:start;gap:12px}
 .accept input{width:20px;height:20px;flex-shrink:0;accent-color:#087868}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stats h2{color:#58707e;font-size:14px}.stats strong{font-size:23px}
+.inline-actions{display:flex;gap:6px;flex-wrap:wrap}
+aside button{font-size:13px;margin-bottom:2px;padding:9px 10px}
+@media(max-width:600px){.inline-actions{width:100%}.inline-actions:empty{display:none}.panel.box .row{flex-wrap:wrap}}

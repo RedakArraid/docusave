@@ -1,0 +1,12 @@
+{
+    admin off
+    auto_https disable_redirects
+    skip_install_trust
+}
+https://localhost {
+    tls internal
+    request_body {
+        max_size 16MB
+    }
+    reverse_proxy vault:8000
+}

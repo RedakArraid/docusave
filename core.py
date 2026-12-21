@@ -2,6 +2,8 @@
 import json
 import security
 import providers
+import markets
+from markets import market, country, capacity
 import tempfile
 from starlette.background import BackgroundTask
 from starlette.responses import FileResponse
@@ -40,9 +42,7 @@ secure = os.getenv("DOCUSAVE_HTTPS") == "1"
 quota = int(os.getenv("QUOTA_MB","200")) * 1024**2
 limit = 15 * 1024**2
 categories = ["Paie", "Contrats", "Administratif", "Personnel", "Autres"]
-market=os.getenv("DOCUSAVE_MARKET","").upper()
-if market=="CI":
-    categories.extend(["Factures","Scolarité","Assurances","Cotisations"])
+categories.extend(country["categories"])
 mime = {"pdf":"application/pdf", "jpg":"image/jpeg", "png":"image/png"}
 
 
@@ -81,6 +81,7 @@ with database() as db:
 
 
     security.migrate(db)
+    markets.migrate(db)
 
 def now():
     return int(time.time())
@@ -109,10 +110,10 @@ def log(db, uid, action):
 
 @app.middleware("http")
 async def protect(req: Request, call_next):
-    if req.method not in ("GET", "HEAD") and req.headers.get("x-docusave") != "1":
+    if req.method not in ("GET", "HEAD") and req.url.path!="/api/pay/notify" and req.headers.get("x-docusave") != "1":
         return Response(status_code=403)
     if req.url.path.startswith("/api/") and req.method == "POST":
-        cap = limit if req.url.path in ("/api/upload","/api/deposit") else (65536 if req.url.path=="/api/payroll" else 8192)
+        cap = limit if req.url.path in ("/api/upload","/api/deposit") or re.fullmatch(r"/api/partners/[0-9]+/deposit",req.url.path) else (65536 if req.url.path=="/api/payroll" else 8192)
         length = req.headers.get("content-length", "")
         if not length.isdigit() or int(length) > cap or "transfer-encoding" in req.headers:
             return Response(status_code=413)
@@ -139,7 +140,10 @@ def user(req: Request):
 def auth(mode: str, data: dict, req: Request, response: Response):
     email = str(data.get("email","")).lower().strip()
     pwd = str(data.get("password",""))
-    check(mode in ("login","register") and len(email)<=254 and re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",email), "Adresse invalide")
+    is_phone="@" not in email
+    if is_phone:
+        email=markets.phone(email)
+    check(mode in ("login","register") and len(email)<=254 and (is_phone or re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",email)), "Adresse invalide")
     check(12<=len(pwd)<=256, "Utilisez entre 12 et 256 caractères")
     ip = req.client.host
     with database() as db:
@@ -147,6 +151,10 @@ def auth(mode: str, data: dict, req: Request, response: Response):
         check(db.execute("SELECT count(*) FROM attempts WHERE ip=?",(ip,)).fetchone()[0]<15,"Réessayez dans 5 minutes",429)
         db.execute("INSERT INTO attempts VALUES(?,?)",(ip,now()))
         row = db.execute("SELECT * FROM users WHERE email=?",(email,)).fetchone()
+    if mode=="register" and is_phone:
+        from commercial import throttle
+        throttle("sms-check/"+digest(email),5)
+        markets.twilio(email,str(data.get("sms","")))
     salt = row["salt"] if row else os.urandom(16)
     derived = password(pwd,salt)
     with database() as db:
@@ -219,7 +227,8 @@ def state(u=Depends(user)):
         def rows(sql):
             return [dict(r) for r in db.execute(sql,(u["id"],))]
         from commercial import profile
-        return dict(market=market,pro=profile(db,u),email=u["email"],code=u["code"],quota=quota,categories=categories,
+        from launch import features
+        return dict(launch=features(db,u),market=market,pro=profile(db,u),email=u["email"],code=u["code"],quota=capacity(db,u["id"]),country=country,categories=categories,
             docs=rows("""SELECT d.*,coalesce(acknowledged,0) ack, EXISTS(SELECT 1 FROM payroll WHERE payroll.ref=d.delivery) payroll FROM docs d
                        LEFT JOIN deliveries ON ref=delivery WHERE d.uid=? ORDER BY d.id DESC"""),
             shares=rows("""SELECT s.id,name,expires,remaining FROM shares s JOIN docs d ON d.id=doc
@@ -247,7 +256,7 @@ def metadata(cat,source,due):
 def put(db,uid,name,meta,ext,raw,delivery=None):
     check(db.execute("SELECT 1 FROM users WHERE id=?",(uid,)).fetchone(),"Compte introuvable",404)
     used = db.execute("SELECT coalesce(sum(size),0) FROM docs WHERE uid=?",(uid,)).fetchone()[0]
-    check(used+len(raw)<=quota,"Espace insuffisant")
+    check(used+len(raw)<=capacity(db,uid),"Espace insuffisant")
     cur = db.execute("""INSERT OR IGNORE INTO docs(uid,name,cat,source,due,created,size,ext,hash,delivery)
                       VALUES(?,?,?,?,?,?,?,?,?,?)""",
                      (uid,clean(name),*meta,now(),len(raw),ext,hashlib.sha256(raw).hexdigest(),delivery))

@@ -1,0 +1,40 @@
+services:
+  vault:
+    build: ..
+    environment:
+      DOCUSAVE_MARKET: ${DOCUSAVE_MARKET:-CI}
+      DOCUSAVE_HTTPS: "1"
+      PUBLIC_URL: https://localhost:${LOCAL_PORT:-8443}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - vault:/srv/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/country', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+  gateway:
+    image: caddy:2-alpine
+    depends_on:
+      vault:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${LOCAL_PORT:-8443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+    networks: [private,front]
+networks:
+  private:
+    internal: true
+  front: {}
+volumes:
+  vault:
+  tls:

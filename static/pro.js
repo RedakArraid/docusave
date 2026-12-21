@@ -8,8 +8,8 @@ function securityPanel(){
  const p=state.pro
  const status={none:'Non contrôlée',requires_input:'À compléter',processing:'En cours',verified:'Vérifiée',canceled:'Annulée'}
  return `<section class="panel box"><div class="tag">Accès et identité</div>
- <div class="row"><div class="title">Adresse e-mail<small>${p.verified?'Vérifiée':p.mail?'À confirmer':'Relais SMTP non configuré'}</small></div>
- ${p.mail&&!p.verified?btn('verify','Vérifier','outline'):''}</div>
+ ${state.email.startsWith('+')?'<p>Téléphone vérifié à l’inscription. La récupération par e-mail est indisponible.</p>':`<div class="row"><div class="title">Adresse e-mail<small>${p.verified?'Vérifiée':p.mail?'À confirmer':'Relais SMTP non configuré'}</small></div>
+ ${p.mail&&!p.verified?btn('verify','Vérifier','outline'):''}</div>`}
  <div class="row"><div class="title">Double authentification<small>${p.mfa?'Activée':'Ajoutez un code temporaire à la connexion.'}</small></div>
  ${p.mfa?btn('disable','Désactiver','outline'):btn('start','Activer','primary')}</div>
  <div class="row"><div class="title">Identité · Stripe Identity<small>${p.services.stripe?(status[p.identity.status]||'À vérifier')+(!p.identity.live&&p.identity.status!=='none'?' · simulation':''):'Service non configuré'}</small></div>

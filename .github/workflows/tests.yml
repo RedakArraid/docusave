@@ -21,4 +21,6 @@ jobs:
           python -m uvicorn app:app --port 8765 --no-access-log &
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8765/ >/dev/null
           python browser_test.py
-      - run: docker compose config --quiet && docker compose build
+      - run: docker compose config --quiet
+      - run: bash deploy/smoke.sh
+      - run: DOCUSAVE_MARKET=SN bash deploy/smoke.sh
